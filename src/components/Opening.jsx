@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import StarField from './StarField';
 import { about, site } from '../data/siteData';
 import { asset } from '../utils/assets';
+import Media from './Media';
+import { SPOTS } from '../data/spotlightData';
 import { play } from '../utils/sfx';
 import '../styles/opening.css';
 
@@ -57,10 +59,11 @@ function CopyChip({ value, Icon, label, kind }) {
   </>);
 }
 
-export default function Opening({ active, reenter, loaded, onDone, children }) {
+export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
-  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
+  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spl = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
   loadedRef.current = loaded;
+  const pickRef = useRef(onPick); pickRef.current = onPick;
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
     if (!active) return; const f = new FontFace('Zaslia', `url(${asset('/assets/fonts/zaslia_regular.otf')})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); }, [active]);
 
@@ -97,7 +100,7 @@ export default function Opening({ active, reenter, loaded, onDone, children }) {
         if (S.T1 === 0) { if (dy > 3) { S.T1 = 1; S.lock = now + 1100; } }                                   // 1st scroll: the window bounces up (the lock swallows trackpad inertia)
         else if (dy > 3 && now > S.lock && S.dT < 1 && !S.want) { if (loadedRef.current) S.dT = 1; else { S.dT = 0.12; S.want = true; } } // 2nd scroll: ONE continuous dive into the desktop (the scroll is only the trigger)
       } else if (dy < -3) {
-        if (S.dT > 0) { S.want = false; S.dT = 0; S.lockB = now + 900; }                                     // scroll up (even in the middle of the dive): glide back out of the window
+        if (S.dT > 0) { S.want = false; S.dT = 0; S.lockB = now + 900; pickRef.current?.(null); } // (scrolling back up also cancels a spotlight click)                                     // scroll up (even in the middle of the dive): glide back out of the window
         else if (S.T1 === 1 && now > S.lock && now > S.lockB && S.d < 0.03) { S.back -= dy; if (S.back > 140) { S.T1 = 0; S.lock = now + 1100; S.back = 0; } } // …and one more scroll up: back to the hero
       } };
     const wheel = (e) => add(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY);
@@ -121,6 +124,9 @@ export default function Opening({ active, reenter, loaded, onDone, children }) {
         if (h >= 0.02 && !calm) [...hero.current.children].forEach((n, i) => { const d = [[10, 7], [22, 14], [14, 9], [8, 5], [5, 3]][i] || [6, 4]; // soft parallax: each hero layer drifts against the cursor by a different amount + a slow idle float
           n.style.translate = `${(-S.hx * d[0] + Math.sin(now / 1700 + i * 0.9) * 3).toFixed(2)}px ${(-S.hy * d[1] + Math.cos(now / 2100 + i * 1.3) * 4).toFixed(2)}px`; }); }
       const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
+      { const o = smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
+        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
+        if (spl.current) spl.current.style.opacity = o.toFixed(3); }
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
         if (back.current) { const o2 = smooth((s - 0.85) / 0.15) * (1 - smooth(S.d / 0.08)); back.current.style.opacity = o2.toFixed(3); back.current.style.pointerEvents = o2 > 0.5 ? 'auto' : 'none'; }
@@ -139,7 +145,7 @@ export default function Opening({ active, reenter, loaded, onDone, children }) {
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div></div>
       {active && <img className="ow-frame" src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
     </div>
-    {active && step === 'console' && <div className="op-console" role="status"><p>{MSG.slice(0, typed)}<i className="op-caret" /></p></div>}
+    {active && step === 'console' && <div className="op-console" role="status"><p>{MSG.slice(0, typed)}<i className="op-caret" /><span className="op-ghost" aria-hidden="true">{MSG.slice(typed)}</span></p></div>}
     {active && step === 'hero' && (<>
       <section className="op-hero" ref={hero} aria-label={`${site.name} — introduction`}>
         <img className="op-logo" src={asset('/assets/intro/color-logo.webp')} alt="" draggable="false" />
@@ -152,6 +158,11 @@ export default function Opening({ active, reenter, loaded, onDone, children }) {
         </nav>
         <div className="op-tools" aria-label="Software I use"><small>TOOLS</small>{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div>
       </section>
+      <div className="op-spotlabel" ref={spl} aria-hidden="true"><b><i>✦</i>Spotlight</b><small>A few highlights. The full portfolio is in the window.</small></div>
+      {[['l', SPOTS.slice(0, 2), spL], ['r', SPOTS.slice(2), spR]].map(([k, list, rf]) => (<div key={k} ref={rf} className={'op-spots op-spots-' + k} role="list" aria-label="Spotlight: featured projects">{list.map((s) => (
+        <button key={s.key} role="listitem" className="op-spot" onClick={() => { onPick?.(s); ctl.current.skip?.(); }} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
+          <span className="op-spot-img"><Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /><em>{s.tag}</em></span>
+          <b>{s.title}</b><small>{s.text}</small></button>))}</div>))}
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down to enter the portfolio"><span>{hintTxt}</span><i /></button>
       <button className="op-back" ref={back} onClick={() => ctl.current.back?.()} aria-label="Scroll up to go back to the intro" style={{ opacity: 0, pointerEvents: 'none' }}><i /><span>BACK TO INTRO</span></button>
       <button className="op-skip" onClick={() => ctl.current.skip?.()}>SKIP INTRO ›</button>

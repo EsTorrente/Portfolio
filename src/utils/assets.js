@@ -6,7 +6,7 @@ export const isMobile = () => window.matchMedia('(max-width: 760px), (pointer: c
 export const THUMB_AT = { 'animation-03': 13 }; // seconds (0:13). Animations 01 + 02 now use their own .webp thumbnails (public/assets/animation/animation-01.webp and animation-02.webp). To go back to a video frame for one of them, add e.g. 'animation-01': 70 here.
 
 // Program icons: public/assets/icons/<Name>.webp  →  Unity · Blender · Maya · MotionBuilder · Harmony · AfterEffects
-const SW = { UNITY: 'Unity', BLENDER: 'Blender', MAYA: 'Maya', MOTIONBUILDER: 'MotionBuilder', HARMONY: 'Harmony', AFTEREFFECTS: 'AfterEffects' };
+const SW = { UNITY: 'Unity', BLENDER: 'Blender', MAYA: 'Maya', MOTIONBUILDER: 'MotionBuilder', HARMONY: 'Harmony', AFTEREFFECTS: 'AfterEffects', SUBSTANCEPAINTER: 'SubstancePainter' };
 export const softwareIcon = (name) => { const k = SW[String(name || '').toUpperCase().replace(/[^A-Z]/g, '')]; return k ? asset(`/assets/icons/${k}.webp`) : null; };
 
 // Safari can play WebM but NOT its transparency (alpha shows as black). That affects every browser on iPhone/iPad (all use WebKit) and Safari on Mac.

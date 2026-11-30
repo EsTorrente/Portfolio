@@ -1,0 +1,90 @@
+/* ===== Contact: big tappable options (About card, ✉ button, contact sheet). Colours stay in the warm palette; lime is only a tiny accent. ===== */
+:root{--lime:#B5E04A;--lime2:#8FBE2A}
+.cc{display:grid;gap:12px;width:100%;font-family:var(--mono)}
+.cc-who{display:grid;gap:3px}.cc-name{font-size:clamp(24px,7vw,32px);line-height:1;color:var(--cr2);letter-spacing:.05em}.cc-who small{font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--y2)}
+.cc-list{list-style:none;padding:0;display:grid;gap:10px}
+.cc-list li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.cc-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;border:1.5px solid #ff8c1899;background:linear-gradient(135deg,#2b180d,#1b100b);color:var(--cr2);text-decoration:none;box-shadow:0 4px 0 #0007,0 10px 22px #0006;transition:transform .15s,background .2s,border-color .2s}
+.cc-btn:hover,.cc-btn:focus-visible{border-color:var(--o2);background:linear-gradient(135deg,#3a1f0f,#24150e);transform:translateY(-2px)}.cc-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #0007}
+.cc-btn i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--o2);color:#1b100b}.cc-btn i svg{width:22px;height:22px;fill:currentColor}
+.cc-btn span{display:grid;gap:2px;min-width:0}.cc-btn b{font:700 15px/1.1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.cc-btn small{font:500 13px/1.25 var(--mono);color:var(--cr);opacity:.92;overflow-wrap:anywhere;letter-spacing:.01em}
+.cc-btn em{font-style:normal;font-size:20px;color:var(--y2)}
+.cc-mail i{background:var(--o2)}.cc-in i{background:var(--y)}.cc-tel i{background:var(--lime);}.cc-link i{background:var(--y2)}
+.cc-copy{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px dashed #ff8c18aa;border-radius:99px;color:var(--y2);font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.cc-copy svg{width:16px;height:16px}.cc-copy.ok{border-color:var(--lime);color:var(--lime)}.cc-copy:hover{background:#ff8c1822}
+/* wide screens: the three rows sit side by side inside the sheet */
+.cs .cc-list{grid-template-columns:1fr}
+@media (min-width:720px){.cs .cc-list{grid-template-columns:repeat(3,minmax(0,1fr))}.cs .cc-btn{grid-template-columns:auto minmax(0,1fr);align-content:start}.cs .cc-btn em{display:none}}
+
+/* the ✉ button (windows + desktop top bar) */
+.contact-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:40px;padding:0 14px;border:1.5px solid var(--o2);border-radius:99px;background:linear-gradient(90deg,var(--o2),var(--y));color:#1b100b;font:700 11px var(--mono);letter-spacing:.16em;box-shadow:0 3px 0 #0007;transition:transform .15s,filter .2s}
+.contact-btn span{font-size:16px;line-height:1}.contact-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.contact-btn:active{transform:translateY(1px)}
+.topbar .contact-btn{min-height:34px;padding:0 14px}
+/* inside window controls: same size as the other little buttons, ✉ only (kept last in the DOM so existing nth-child rules still hit the right buttons; order puts it first visually) */
+.win .wctl .wctl-contact{order:-1;width:max(30px,2.6cqw);min-width:0;height:max(22px,1.9cqw);padding:0;border-radius:3px;border:2px solid var(--brown);background:var(--o2);box-shadow:none;letter-spacing:0}
+.win .wctl .wctl-contact b{display:none}.win .wctl .wctl-contact span{font-size:max(13px,1.2cqw)}
+html.compact .win .wctl .wctl-contact{width:44px;height:30px}
+html.tablet.compact .win .wctl .wctl-contact{width:48px}
+html.compact .topbar .contact-btn b{display:none}html.compact .topbar .contact-btn{min-width:40px;padding:0 10px}
+
+/* the sheet: bottom sheet on phones, centred card on desktop */
+.cs{position:fixed;inset:0;z-index:290;display:grid;align-items:end;justify-items:center;background:#080402b8;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);animation:csFade .25s ease both}
+.cs-card{position:relative;width:min(100%,760px);max-height:min(92dvh,720px);overflow:auto;overscroll-behavior:contain;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border:1.5px solid var(--o2);border-bottom:0;border-radius:26px 26px 0 0;background:radial-gradient(120% 80% at 50% 0,#2c180d,#150c08);box-shadow:0 -20px 60px #000c;animation:csUp .38s cubic-bezier(.2,1.05,.3,1) both}
+.cs-card:before{content:"✦";position:absolute;right:62px;top:16px;color:var(--lime);font-size:15px;opacity:.9}.cs-card:after{content:"✦";position:absolute;left:18px;bottom:calc(10px + env(safe-area-inset-bottom));color:var(--lime2);font-size:10px;opacity:.6}
+.cs-grab{display:block;width:44px;height:5px;border-radius:5px;background:#ff8c1877;margin:-8px auto 14px}
+.cs-x{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;color:var(--y2);font-size:18px}.cs-x:hover{background:#ff8c1822}
+.cs-head{margin:0 0 16px;padding-right:48px}.cs-head h2{font-size:clamp(34px,9vw,48px);line-height:.95;color:var(--cr2);margin:0}.cs-head p{margin-top:8px;font:500 14px/1.45 var(--mono);color:var(--cr);opacity:.9;max-width:44ch}
+@media (min-width:720px){.cs{align-items:center;padding:24px}.cs-card{border-bottom:1.5px solid var(--o2);border-radius:26px;padding:28px 30px 30px;animation-name:csPop}.cs-grab{display:none}.cs-card:after{left:auto;right:22px}}
+@media (max-height:480px){.cs{align-items:center}.cs-card{max-height:96dvh;padding-top:14px;border-radius:20px;border-bottom:1.5px solid var(--o2)}.cs-grab{display:none}.cs-head{margin-bottom:8px}.cs-head h2{font-size:28px}.cs-head p{display:none}.cs .cc-who{display:none}.cs .cc-list{grid-template-columns:repeat(3,minmax(0,1fr))}.cs .cc-btn{min-height:54px;grid-template-columns:auto minmax(0,1fr);padding:8px 10px;gap:10px}.cs .cc-btn em{display:none}.cs .cc-btn i{width:34px;height:34px}.cs .cc-btn small{font-size:11px}}
+@keyframes csFade{from{opacity:0}}@keyframes csUp{from{transform:translateY(40px);opacity:0}}@keyframes csPop{from{transform:translateY(16px) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cs,.cs-card{animation:none}}
+
+/* About page: the contact paper becomes a proper card */
+.ab-con .cc{gap:.5cqw}.ab-con .cc-who{display:none}.ab-con .cc-list{gap:.45cqw}
+.ab-con .cc-btn{min-height:0;padding:.45cqw .7cqw;gap:.6cqw;border-radius:.7cqw;background:#fff6e4;border-color:#b66a1f66;color:var(--ink);box-shadow:0 .15cqw 0 #b66a1f55}
+.ab-con .cc-btn i{width:2cqw;height:2cqw;border-radius:.5cqw}.ab-con .cc-btn i svg{width:58%;height:58%}.ab-con .cc-btn b{font-size:max(9px,.72cqw);color:#7a3a10}.ab-con .cc-btn small{font-size:max(9px,.72cqw);color:var(--ink)}.ab-con .cc-btn em{font-size:1cqw;color:#b24a00}
+.ab-con .cc-btn:hover{background:#ffe9c4;border-color:#b24a00}.ab-con .cc-copy{display:none}
+html.compact .ab-con{order:-1} /* phones: contact comes first inside About, so it is the first thing you can reach */
+html.compact .ab-con .cc{gap:12px}html.compact .ab-con .cc-who{display:grid}html.compact .ab-con .cc-name{color:#3a1c08;font-size:30px}html.compact .ab-con .cc-who small{color:#7a3a10}
+html.compact .ab-con .cc-btn{min-height:64px;padding:12px 16px;gap:14px;border-radius:16px;background:#fff6e4;box-shadow:0 4px 0 #b66a1f55,0 8px 16px #0003}
+html.compact .ab-con .cc-btn i{width:42px;height:42px;border-radius:12px}html.compact .ab-con .cc-btn b{font-size:15px}html.compact .ab-con .cc-btn small{font-size:14px}html.compact .ab-con .cc-btn em{font-size:20px}
+html.compact .ab-con .cc-copy{display:inline-flex;color:#7a3a10;border-color:#b66a1fbb}
+
+/* About card overrides: beat the old .ab-con a / .ab-con b rules in main.css */
+html .ab-con a.cc-btn,html.compact:not(.wideabout) .ab-con a.cc-btn{display:grid!important;text-decoration:none;padding:.45cqw .7cqw}
+html .ab-con .cc-btn b,html.compact:not(.wideabout) .ab-con .cc-btn b{font-size:max(9px,.72cqw)!important;border:0}
+html .ab-con .cc-btn small{border:0}
+html.compact:not(.wideabout) .ab-con a.cc-btn{padding:12px 16px}
+html.compact:not(.wideabout) .ab-con .cc-btn b{font-size:15px!important}
+html.compact:not(.wideabout) .ab-con .cc-btn small{font-size:14px!important}
+html.compact:not(.wideabout) .ab-con .cc-name{font-size:30px!important}
+html:not(.compact) .ab-con .cc-btn small{display:none}
+html:not(.compact) .ab-con .cc-btn{grid-template-columns:auto minmax(0,1fr) auto;min-height:0}
+html.wideabout .ab-con a.cc-btn{padding:.35cqw .6cqw}
+.cc-name{-webkit-text-stroke:.4px currentColor}
+.mar-logo,.op-name{-webkit-text-stroke:.5px currentColor}
+.win .wctl .wctl-contact{min-height:0!important;align-self:center}
+html.compact:not(.wideabout) .ab-con .cc-btn small{font-size:13px!important;letter-spacing:-.02em}
+.cc-btn small{letter-spacing:-.01em}
+
+/* ===== tidy contact popup: one column, every row the same height, copy button inline (no stray stars, no duplicate name) ===== */
+.cc-list li{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:8px}
+.cc-list li.has-copy{grid-template-columns:minmax(0,1fr) auto}
+.cc-copy{flex-direction:column;justify-content:center;justify-self:stretch;gap:4px;width:68px;min-height:64px;padding:0;border:1.5px dashed #ff8c18aa;border-radius:16px;font-size:10.5px;letter-spacing:0;text-transform:none}
+.cc-copy svg{width:18px;height:18px}
+html .cs .cc-list{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+html .cs .cc-btn{grid-template-columns:auto minmax(0,1fr) auto!important;min-height:64px}
+html .cs .cc-btn em{display:block!important}
+html .cs .cc-who,html .cs .cc-who *{display:none}
+.cs-card:before,.cs-card:after{content:none!important}
+.cs-head p{max-width:none;font-size:14px}
+.cs-card{padding-top:20px}
+@media (min-width:720px){
+  html .cs{align-items:start;justify-items:end;padding:66px 26px 0}
+  html .cs-card{width:min(430px,100%);padding:22px 22px 22px;border-radius:22px;border-bottom:1.5px solid var(--o2);box-shadow:0 24px 60px #000d;transform-origin:top right;animation-name:csPop}
+  html .cs-head h2{font-size:34px}
+  html .cs-x{top:12px;right:12px}
+}
+@media (max-height:480px){html .cs .cc-list{grid-template-columns:minmax(0,1fr)!important}html .cs .cc-btn{min-height:52px}.cc-copy{min-height:52px}html .cs-head{display:none}}
+html:not(.compact) .ab-con .cc-list li{grid-template-columns:minmax(0,1fr)}

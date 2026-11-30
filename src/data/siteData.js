@@ -71,7 +71,8 @@ export const about = {
   // Program icons live in public/assets/icons/<Name>.webp. (If an icon is missing, the tile falls back to `short` on the colour `c`.)
   software: [{ name: 'Blender', icon: '/assets/icons/Blender.webp', short: 'Bl', c: '#ea7600' }, { name: 'Maya', icon: '/assets/icons/Maya.webp', short: 'Ma', c: '#1a9a9a' },
     { name: 'Harmony', icon: '/assets/icons/Harmony.webp', short: 'H', c: '#222' }, { name: 'Unity', icon: '/assets/icons/Unity.webp', short: 'U', c: '#333' },
-    { name: 'MotionBuilder', icon: '/assets/icons/MotionBuilder.webp', short: 'Mb', c: '#2a5a2a' }, { name: 'After Effects', icon: '/assets/icons/AfterEffects.webp', short: 'Ae', c: '#1a1a4a' }],
+    { name: 'MotionBuilder', icon: '/assets/icons/MotionBuilder.webp', short: 'Mb', c: '#2a5a2a' }, { name: 'After Effects', icon: '/assets/icons/AfterEffects.webp', short: 'Ae', c: '#1a1a4a' },
+    { name: 'Substance Painter', icon: '/assets/icons/SubstancePainter.webp', short: 'Pt', c: '#2f5a12' }],
   contact: { name: 'Maria del Mar Torrente', title: 'Digital Entertainment Design Engineer', email: 'estorrentee@gmail.com', phone: '+57 319 791 3866',
     linkedin: 'https://www.linkedin.com/in/martorrente/' },
   banner: "Have an idea, a weird problem, or a project that needs figuring out?\nLet's talk!",

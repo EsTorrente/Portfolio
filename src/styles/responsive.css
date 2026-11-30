@@ -1,0 +1,20 @@
+/* ===== Responsive / touch polish (loaded last). Phones & tablets only unless stated. Lime accents are tiny and live at the bottom: delete that block to remove them. ===== */
+@media (pointer:coarse),(max-width:900px){
+  .win .wctl button,.win .wctl .wsnd{min-width:44px;min-height:36px}
+  .wclose,.wctl button{touch-action:manipulation}
+  a,button,[role=button]{-webkit-tap-highlight-color:#ff8c1833}
+}
+html.compact .topbar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+html.compact .topbar .clock{gap:6px}
+html.compact .win{padding-bottom:env(safe-area-inset-bottom)}
+html.compact .win video,html.compact .pv-media video{max-width:100%}
+html.compact .ab-con{position:relative}
+html.compact .ab-con h3{font-size:22px}
+/* phones: body copy never below 15px, keeps Lora */
+html.compact .atext p,html.compact .pv-text p,html.compact .sec-intro p{font-size:max(15px,1em);line-height:1.6}
+html.compact .win a:not(.cc-btn){text-underline-offset:3px}
+@media (max-width:380px){.cc-btn{gap:10px;padding:10px 12px}.cc-btn i{width:38px;height:38px}}
+@media (max-height:480px) and (orientation:landscape){html.compact .whead h2{font-size:28px}}
+:focus-visible{outline:2.5px solid var(--y2);outline-offset:2px}
+
+/* ---- lime accent: only on 'where you are' signals (active nav, copied check) ---- */

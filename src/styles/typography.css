@@ -1,0 +1,77 @@
+/* ===== TYPOGRAPHY (loaded after main.css) =====
+   Zaslia    → your name + the big page titles (display only: 40px and up, sentence case, never small)
+   Fraunces  → "soft" serif for sub-headings, card titles, award names (warm, a little whimsical, very readable)
+   IBM Plex Sans  → paragraphs and descriptions (clear, with a technical feel)
+   JetBrains Mono → the 'computer' voice: the opening console, buttons, tags, navigation, small labels
+   Files: public/assets/fonts/ (self-hosted, so they load fast and never depend on Google).  Briqusion is no longer used. */
+@font-face{font-family:'Zaslia';src:url('/assets/fonts/Zaslia-Regular.otf') format('opentype');font-weight:400;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('/assets/fonts/Fraunces-Soft.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/assets/fonts/IBMPlexSans-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/assets/fonts/IBMPlexSans-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/assets/fonts/IBMPlexSans-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('/assets/fonts/IBMPlexSans-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/JetBrainsMono.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{
+  --zaslia:'Zaslia','Fraunces',Georgia,serif;
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --data:'JetBrains Mono',ui-monospace,monospace;
+  --disp:var(--serif);--body:var(--sans);--mono:var(--data);   /* every old rule that used these now picks up the new fonts */
+  --t-title:clamp(44px,5.2cqw,84px);--t-card:clamp(17px,1.5cqw,22px);--t-body:clamp(14px,1.18cqw,16.5px);--t-small:clamp(12.5px,.98cqw,14px)}
+body{font-family:var(--sans);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+
+/* ---- identity ---- */
+.mar-logo,.op-name,.b-name,.cc-name{font-family:var(--zaslia)!important;font-weight:400!important;font-synthesis:none;text-transform:none}
+.mar-logo{letter-spacing:.05em!important;-webkit-text-stroke:.5px currentColor;text-shadow:0 0 .35em #ff8c1855,.03em .045em 0 #c4540a99,0 .1em .2em #0008}
+.topbar .mar-logo{font-size:clamp(22px,2.4vw,40px)!important}
+html.compact .topbar .mar-logo{font-size:clamp(18px,5.4vw,26px)!important}
+.fw-banner h2.mar-logo{font-size:3.2cqw!important}
+.fi-id b.mar-logo{font-size:clamp(20px,6vw,26px)!important}
+.fid h1.mar-logo{font-size:clamp(34px,8vw,68px)!important}
+.b-name{letter-spacing:.06em;text-shadow:0 0 14px #ff8c18,0 0 34px #ff7a0066}
+
+/* ---- page titles (Zaslia, sentence case) ---- */
+.whead h2{font-family:var(--zaslia);font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:.015em;font-size:var(--t-title);line-height:1;color:var(--cr2);-webkit-text-stroke:.6px currentColor;text-shadow:0 0 .4em #ff8c1833}
+.whead p{font:500 var(--t-body)/1.5 var(--sans);letter-spacing:0;text-transform:none;color:var(--cr);opacity:.92;max-width:60ch}
+html.compact .whead h2{font-size:clamp(40px,12vw,54px)}
+html.compact .whead p{font-size:15px}
+.wtab b{font:600 max(12px,1cqw)/1 var(--sans);letter-spacing:.04em;text-transform:none}
+
+/* ---- sub-headings & card titles (Fraunces) ---- */
+.sec-intro h3,.gcat h3,.pv-text h3,.pv-block h4,.card h3,.atext h3,.paper h3,.fw-head h3 span,.cs-head h2{font-family:var(--serif);font-variation-settings:'SOFT' 100,'opsz' 48;font-weight:650;text-transform:none;letter-spacing:-.005em;line-height:1.12}
+.sec-intro h3,.gcat h3{font-size:clamp(24px,2.3cqw,34px);color:var(--cr2)}
+.card h3{font-size:var(--t-card);margin:14px 0 4px;color:var(--cr2)}
+.pv-text h3{font-size:clamp(30px,3.4vw,46px);font-weight:600}
+.pv-block h4{font-size:19px;color:var(--y2);font-weight:600}
+.atext h3{font-size:6cqw;font-weight:700}
+.paper h3{font-size:max(18px,1.45cqw);font-weight:700;color:#7a3a10}
+.cs-head h2{font-size:clamp(34px,9vw,46px);font-weight:600}
+.cc-name{font-size:clamp(26px,7vw,34px)}
+
+/* ---- body / UI text ---- */
+.sec-intro p,.gcat p,.card p,.atext small,.atext p{font-family:var(--sans);letter-spacing:0;text-transform:none}
+.card p{font-size:var(--t-small);line-height:1.55;opacity:.88}
+.card .csub{font:600 var(--t-small)/1.35 var(--sans);letter-spacing:0;color:var(--y);margin:0 0 8px}
+.card .meta{font-size:var(--t-small);letter-spacing:0;text-transform:none}
+.tags span{font:600 max(11.5px,.92cqw)/1 var(--sans);letter-spacing:.01em;text-transform:none}
+.cta{font:700 max(12.5px,1cqw)/1.2 var(--sans);letter-spacing:.01em;text-transform:none}
+.more,.pills button,.side button,.sub button,.esc,.back-menu,.ab-scroll,.ab-more button{font-family:var(--sans);letter-spacing:.01em;text-transform:none}
+.pills button,.sub button{font-weight:600;font-size:max(13px,1.05cqw)}
+.side button{font-weight:600;font-size:max(14px,1.12cqw)}
+.award .atext small{font-size:4.2cqw;font-weight:500;opacity:.85}
+.stamp{font-family:var(--sans);font-weight:700;letter-spacing:.02em;text-transform:none}
+.year{font-family:var(--serif);font-weight:700}
+.ab-bio p,.ab-int li span,.ab-int li b,.ab-ban .hand{letter-spacing:0}
+.lb header b,.pr-title,.contact-btn b,.cc-btn b,.cc-copy,.cc-who small{font-family:var(--sans);letter-spacing:.02em;text-transform:none}
+html.compact .whead h2{text-shadow:none}
+
+/* ---- the computer voice: console, buttons, tags, nav and small labels in JetBrains Mono (sentence case, comfortable sizes) ---- */
+.tags span,.cta,.more,.pills button,.side button,.sub button,.esc,.back-menu,.ab-scroll,.ab-more button,.stamp,.wtab b,.card .csub,.card .meta,.aopen span,.lb header b,.pr-title,.contact-btn b,.cc-btn b,.cc-copy,.cc-who small,.op-spot em{font-family:var(--mono)}
+.tags span{font-size:max(11px,.86cqw);font-weight:500}
+.cta{font-size:max(12px,.92cqw);font-weight:700}
+.pills button,.sub button{font-size:max(12.5px,.98cqw);font-weight:600}
+.side button{font-size:max(13px,1.02cqw);font-weight:600;letter-spacing:0}
+.card .csub{font-size:max(12px,.92cqw);font-weight:600}
+.wtab b{font-weight:700;letter-spacing:.02em}
+body,button,input,textarea{font-family:var(--sans)}
+button{font-family:var(--mono)}

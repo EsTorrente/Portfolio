@@ -5,14 +5,16 @@ import MediaViewer from '../components/MediaViewer';
 import ProjectViewer from '../components/ProjectViewer';
 import SwIcon from '../components/SwIcon';
 import TrimmedIcon from '../components/TrimmedIcon';
+import { ContactCard } from '../components/Contact';
 import { asset, THUMB_AT } from '../utils/assets';
 import * as D from '../data/portfolioData';
 import { about } from '../data/siteData';
+import { takeProject } from '../utils/spotlight';
 
 const Tags = ({ t = [] }) => <div className="tags">{t.map((x, i) => <span key={i}>{x}</span>)}</div>;
 
 const n = (k, one, many) => `${k} ${k > 1 ? many : one}`;
-const ctaLabel = (it) => 'VIEW PROJECT' + (it.youtube ? ' · WATCH' : it.videos?.length ? ' · ' + n(it.videos.length, 'VIDEO', 'VIDEOS') : it.images?.length > 1 ? ' · ' + n(it.images.length, 'IMAGE', 'IMAGES') : '');
+const ctaLabel = (it) => 'View project' + (it.youtube ? ' · watch' : it.videos?.length ? ' · ' + n(it.videos.length, 'video', 'videos') : it.images?.length > 1 ? ' · ' + n(it.images.length, 'image', 'images') : '');
 
 // Sideways card rows (phones / tablets in landscape): little arrows + an edge fade show there are more cards to scroll to.
 function useRow(key) {
@@ -27,6 +29,7 @@ const Row = ({ st, go, children }) => (<div className={'rowwrap' + (st.r ? ' mor
 function Grid({ items, cls = '' }) { // cards used by rigging / animation / modelling / projects
   const [v, setV] = useState(null), gkey = items.map((i) => i.id).join(), [row, st, go] = useRow(gkey);
   const rich = (it) => !!(it.details || it.videos?.length || it.youtube || it.images?.length); // cards with a write-up open the project pop-up
+  useEffect(() => { const i = takeProject(items); if (i < 0) return; const t = setTimeout(() => setV(i), 1000); return () => clearTimeout(t); }, []); // came from an opening-screen spotlight → open that project's pop-up once the window has landed
   const View = v !== null && rich(items[v]) ? ProjectViewer : MediaViewer;
   return (<><Row st={st} go={go}><div className={'grid ' + cls} key={gkey} ref={row}>{items.map((it, n) => (
     <article key={it.id} className={'card' + (rich(it) ? ' clickable' : '')} style={{ '--n': n }} onClick={rich(it) ? () => setV(n) : undefined}>
@@ -35,9 +38,9 @@ function Grid({ items, cls = '' }) { // cards used by rigging / animation / mode
         </button>
       {rich(it) && <div className="cta" aria-hidden="true"><b>▶</b>{ctaLabel(it)}</div>}
       <h3>{it.title}</h3>{it.subtitle && <p className="csub">{it.subtitle}</p>}{it.description && <p>{it.description}</p>}
-      {it.role && <p className="meta">ROLE: {it.role}</p>}
+      {it.role && <p className="meta">Role: {it.role}</p>}
       <Tags t={it.tags || it.technologies} />
-      {rich(it) && <button className="more" onClick={(e) => { e.stopPropagation(); setV(n); }}>OPEN PROJECT <b>→</b></button>}
+      {rich(it) && <button className="more" onClick={(e) => { e.stopPropagation(); setV(n); }}>Open project <b>→</b></button>}
       {it.link && <a className="ext" href={it.link} target="_blank" rel="noreferrer">↗</a>}
     </article>))}</div></Row>
     {v !== null && <View items={items} index={v} onIndex={setV} onClose={() => setV(null)} />}</>);
@@ -87,7 +90,7 @@ function Awards() { // collectible paper cards over your drawn base. Click one �
       <span className="year">{a.year}</span>
       <div className="atext"><h3>{a.title}</h3><small>{a.organization}</small><p>{a.description}</p></div>
       <span className="stamp">{a.badge}</span>
-      <button className="aopen" onClick={() => setV(n)} aria-label={`Read award: ${a.title}`}><span>READ ✦</span></button>
+      <button className="aopen" onClick={() => setV(n)} aria-label={`Read award: ${a.title}`}><span>Read more</span></button>
       {a.certificate && <a className="ext" href={asset(a.certificate)} target="_blank" rel="noreferrer" aria-label="Open certificate">↗</a>}
     </article>))}</div></Row>
     {v !== null && <ProjectViewer items={items} index={v} onIndex={setV} onClose={() => setV(null)} />}</>);
@@ -104,13 +107,11 @@ function About() { // (bio panel: scroll hint below) positions are % regions of 
         <p className="ab-lead">{bold(A.headline)}</p>
         {A.bio.map((b, i) => (typeof b === 'string' ? <p key={i}>{bold(b)}</p> : b.h ? <h4 key={i}>{b.h}</h4> : <p key={i} className={b.quote ? 'ab-quote' : undefined}>{bold(b.p)}</p>))}
         <div className="ab-more"><button onClick={() => setMoreOpen(true)} aria-haspopup="dialog">{A.moreButton} ✦</button></div></section>
-      <button className={'ab-scroll' + (more ? ' on' : '')} tabIndex={more ? 0 : -1} aria-label="Scroll the text down" onClick={() => bio.current?.scrollBy({ top: bio.current.clientHeight * 0.8, behavior: 'smooth' })}>▼ SCROLL</button>
+      <button className={'ab-scroll' + (more ? ' on' : '')} tabIndex={more ? 0 : -1} aria-label="Scroll the text down" onClick={() => bio.current?.scrollBy({ top: bio.current.clientHeight * 0.8, behavior: 'smooth' })}>▼ Scroll</button>
       <section className="ab-skills paper"><h3>★ {A.skillsTitle}</h3><Tags t={A.skills} /></section>
-      <section className="ab-soft paper"><h3>SOFTWARE</h3><div className="soft">{A.software.map((s) => <span key={s.name} title={s.name} className={s.icon ? 'has-icon' : ''} style={s.icon ? undefined : { background: s.c }}>{s.icon ? <TrimmedIcon src={asset(s.icon)} alt={s.name} /> : s.short}<small>{s.name}</small></span>)}</div></section>
+      <section className="ab-soft paper"><h3>Software</h3><div className="soft">{A.software.map((s) => <span key={s.name} title={s.name} className={s.icon ? 'has-icon' : ''} style={s.icon ? undefined : { background: s.c }}>{s.icon ? <TrimmedIcon src={asset(s.icon)} alt={s.name} /> : s.short}<small>{s.name}</small></span>)}</div></section>
       <section className="ab-int paper"><h3>♥ {A.learnTitle}</h3><ul>{A.learn.map((x) => <li key={x.name}><b>{x.name}</b>{x.text && <span>{x.text}</span>}</li>)}</ul></section>
-      <section className="ab-con paper"><h3>✉ CONTACT</h3><ul><li><b>{C.name}</b></li><li>{C.title}</li>
-        <li><a href={`mailto:${C.email}`}>{C.email}</a></li><li><a href={`tel:${C.phone.replace(/\s/g, '')}`}>{C.phone}</a></li>
-        <li><a href={C.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></li></ul></section>
+      <section className="ab-con paper"><h3>Contact</h3><ContactCard /></section>
       <section className="ab-ban paper"><p className="hand">{A.banner}</p></section>
     </div>
     {moreOpen && <AboutMore more={A.more} onClose={() => setMoreOpen(false)} />}</div>);

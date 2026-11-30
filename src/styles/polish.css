@@ -1,0 +1,69 @@
+/* ===== UI polish: cards, awards, phone navigation, header controls (loaded last) ===== */
+
+/* one action per project card: the "View project" bar (the whole card is clickable too) */
+.card .more{display:none}
+.card .tags span:nth-child(n+4){display:none}
+.card .tags{gap:6px;margin-top:10px}
+.card{padding:12px;border-radius:12px;border-color:#ff8c1855}
+.card .cta{border-radius:8px}
+.card h3{margin-top:14px}
+.card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* awards: the paper card shows year, title, institution; the full text lives in the pop-up (nothing is cut mid-line any more) */
+.award .atext{overflow:visible;top:61%}
+.award .atext p{display:none}
+.aopen span{opacity:1!important;font:700 3.6cqw var(--mono);letter-spacing:.01em;text-transform:none;right:7%;bottom:3.8%}
+.awards{align-items:start}
+
+/* header controls: close is the one solid button, the rest are ghosts */
+.win .wctl button:not(.wclose){background:#1b100bcc;color:var(--y2);border-color:#ff8c1888}
+.win .wctl .wclose{background:var(--o2);color:#1b100b}
+.win .wctl .wctl-contact{background:#1b100bcc;color:var(--y2)}
+
+/* ---- phones, portrait: labelled bottom bar instead of the unlabeled left rail ---- */
+html.compact.portrait:not(.tablet) .wbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+html.compact.portrait:not(.tablet) .whead,html.compact.portrait:not(.tablet) .pills,html.compact.portrait:not(.tablet) .wmain{grid-column:1}
+html.compact.portrait:not(.tablet) .whead{padding:14px 18px 6px}
+html.compact.portrait:not(.tablet) .wmain{padding:6px 16px 20px}
+html.compact.portrait:not(.tablet) .pills{padding:4px 16px 10px}
+html.compact.portrait:not(.tablet) .rail{grid-column:1;grid-row:4;flex-direction:row;align-items:stretch;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #ff8c1855;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+  background:linear-gradient(#150c08,#0d0705);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent)}
+html.compact.portrait:not(.tablet) .rail button{width:auto;min-width:68px;height:56px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;scroll-snap-align:center;border:0;position:relative}
+html.compact.portrait:not(.tablet) .rail img{width:26px;height:26px}
+html.compact.portrait:not(.tablet) .rail button::after{content:attr(aria-label);font:600 10px/1 var(--mono);color:var(--cr);white-space:nowrap;opacity:.85}
+html.compact.portrait:not(.tablet) .rail button.on{background:#ff8c1826}
+html.compact.portrait:not(.tablet) .rail button.on img{filter:none}
+html.compact.portrait:not(.tablet) .rail button.on::after{color:var(--y2);opacity:1;font-weight:700}
+html.compact.portrait:not(.tablet) .rail button.on::before{content:"";position:absolute;top:-7px;left:26%;right:26%;height:3px;border-radius:3px;background:var(--lime,#B5E04A)}
+html.compact.portrait:not(.tablet) .rail .rail-back{min-width:56px;font-size:0;color:transparent;border:0;background:transparent}
+html.compact.portrait:not(.tablet) .rail .rail-back::before{content:"‹";font-size:28px;line-height:1;color:var(--y2)}
+html.compact.portrait:not(.tablet) .rail .rail-back::after{content:"Menu";color:var(--y2);font-size:11px}
+html.compact.portrait:not(.tablet) .rail img{opacity:.92}
+html.compact.portrait:not(.tablet) .wtab{left:14px}
+/* phone cards: breathe, thumbnails not taller than the screen allows */
+html.compact.portrait .grid{gap:16px}
+html.compact.portrait .card .thumb{display:block;width:100%;max-height:210px;overflow:hidden;border-radius:8px}
+html.compact.portrait .awards{grid-template-columns:minmax(0,340px);justify-content:center;gap:22px}
+html.compact.portrait .award .atext h3{font-size:6cqw}
+html.compact.portrait .gcat h3{margin-top:6px}
+
+/* landscape phones & tablets keep the side rail, with readable labels */
+html.compact:not(.portrait):not(.tablet) .rail{width:auto}
+
+/* ---- About: a little more room to read on the drawn desktop paper ---- */
+html:not(.compact) .ab-bio p,html.wideabout .ab-bio p{font-size:max(12px,1cqw);line-height:1.55}
+html:not(.compact) .ab-int li span,html:not(.compact) .ab-int li b{font-size:max(11.5px,.95cqw)}
+html:not(.compact) .ab-skills .tags span{font-size:max(11px,.9cqw)}
+
+:focus-visible{outline:2.5px solid var(--y2);outline-offset:2px;border-radius:6px}
+
+/* desktop: slimmer header + tighter side menu so more content shows */
+html:not(.compact) .whead h2{font-size:clamp(40px,4.2cqw,68px)}
+html:not(.compact) .whead p:nth-of-type(n+2){display:none}
+html:not(.compact) .side button{padding-top:.7cqw;padding-bottom:.7cqw}
+.paper h3{letter-spacing:0}
+.ab-bio h4{font-family:var(--sans);font-weight:800;letter-spacing:.06em}
+html:not(.compact) .paper h3{font-size:max(15px,1.2cqw)}
+.op blockquote{font:500 clamp(18px,1.6cqw,22px)/1.45 var(--serif);padding-top:20px;letter-spacing:0}
+.op figcaption b{font-family:var(--sans);letter-spacing:0}
+html.compact .op blockquote{font-size:19px}

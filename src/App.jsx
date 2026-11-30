@@ -11,6 +11,8 @@ import Intro from './components/Intro';
 import Opening from './components/Opening';
 import RotateHint from './components/RotateHint';
 import Boot from './components/Boot';
+import { ContactSheet } from './components/Contact';
+import { spot, setSpot } from './utils/spotlight';
 import PreviewReel, { PREVIEWS, seenPreview } from './components/PreviewReel';
 import FocusedWindow from './components/FocusedWindow';
 import { FOCUS, parseRoute, routeHash } from './data/focusData';
@@ -66,7 +68,7 @@ export default function App() {
     let acc = 0, t = 0; const w = (e) => { if (e.deltaY >= 0) { acc = 0; return; } if (e.target.closest?.('[role="dialog"],.arc,.viewer,.pv')) return; const n = performance.now(); if (n - t > 500) acc = 0; t = n; acc += e.deltaY; if (acc < -160) { acc = 0; setReenter(true); setOpening(true); } };
     addEventListener('wheel', w, { passive: true }); return () => removeEventListener('wheel', w); }, [opening, phase, open, focus, boot]);
   const [preview, setPreview] = useState(null); // first time a section (rigging / animation / projects) is opened → short reel popup (components/PreviewReel.jsx)
-  useEffect(() => { if (!open || !PREVIEWS[open] || boot || phase !== 'done' || seenPreview(open)) return; const t = setTimeout(() => setPreview(open), 500); return () => clearTimeout(t); }, [open, boot, phase]);
+  useEffect(() => { if (!open || !PREVIEWS[open] || spot.section === open || boot || phase !== 'done' || seenPreview(open)) return; const t = setTimeout(() => setPreview(open), 500); return () => clearTimeout(t); }, [open, boot, phase]);
   useEffect(() => { if (!open) setPreview(null); }, [open]);
   const compact = useLayoutClass(), [wide, setWide] = useState(false); // wide = iPad-sized landscape tablet → gets the desktop layout
   useEffect(() => { const f = () => requestAnimationFrame(() => setWide(document.documentElement.classList.contains('wideabout'))); f(); addEventListener('resize', f); addEventListener('orientationchange', f); return () => { removeEventListener('resize', f); removeEventListener('orientationchange', f); }; }, [compact]);
@@ -84,15 +86,17 @@ export default function App() {
     addEventListener('pointerdown', down, true); addEventListener('click', click, true); return () => { removeEventListener('pointerdown', down, true); removeEventListener('click', click, true); }; }, []);
   useEffect(() => initSfx(), []);
   const openSec = useCallback((id, rect) => { if (rect) play('open'), setOrigin(rect); location.hash = routeHash(focus, id); }, [focus]);
-  const closed = useCallback(() => { history.pushState('', document.title, location.pathname + location.search); setOpen(null); setOrigin(null); }, []);
+  const closed = useCallback(() => { setSpot(null); history.pushState('', document.title, location.pathname + location.search); setOpen(null); setOrigin(null); }, []);
   return (<>
-    <Opening active={opening} reenter={reenter} loaded={loaded} onDone={() => { setOpening(false); setReenter(false); setPhase('done'); }}>
+    <Opening active={opening} reenter={reenter} loaded={loaded} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
+      const s = spot.section; if (s) requestAnimationFrame(() => requestAnimationFrame(() => openSec(s, document.querySelector(`.icon[data-id="${s}"] img`)?.getBoundingClientRect()))); }}>
       <Desktop openId={open} onOpen={openSec} ready={phase !== 'intro' || opening} introDone={phase === 'done'} />
     </Opening>
     {open && !focus && <PortfolioWindow key="win" id={open} origin={origin} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />}
     {open && focus && phase !== 'intro' && (stage ? <FocusedWindow key="fwin" id={open} focusId={focus} onNav={(id) => openSec(id)} /> : <PortfolioWindow key="win" id={open} focus={focus} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />)}
     {phase !== 'done' && !opening && <Intro out={phase === 'reveal'} loaded={loaded} pct={pct} needClick={needClick && (minTime || gamePlayed)} onEnter={() => setPhase('reveal')} onPlay={() => setGamePlayed(true)} focusRole={focus ? FOCUS[focus].role : null} />}
     {preview && open === preview && <PreviewReel key={preview} id={preview} onClose={() => setPreview(null)} />}
+    <ContactSheet />
     {boot && <Boot onDone={() => setBoot(false)} />}
     {!opening && phase === 'done' && !open && !focus && !boot && !reducedMotion() && matchMedia('(pointer:fine) and (min-width:761px)').matches && (
       <button className="op-back-desk" onClick={() => { setReenter('auto'); setOpening(true); }} aria-label="Go back to the intro screen"><i /><span>BACK TO INTRO</span></button>)}
