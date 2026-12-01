@@ -72,8 +72,8 @@
 @media (prefers-reduced-motion:reduce){.op-back-desk i{animation:none}}
 
 /* ===== Project spotlights (4 cards under the tools row) ===== */
-.ow{--wb:min(calc(66vh * 1.4871),60vw);--hb:min(66vh,calc(60vw / 1.4871));--sw:min(300px,calc((100vw - var(--wb)) / 2 - 52px))} /* = the size of the window in the middle (same maths as fit() in Opening.jsx) */
-.op-spots{position:absolute;z-index:3;top:calc(50vh - .037 * var(--hb));transform:translateY(-50%);width:var(--sw);display:grid;gap:clamp(10px,1.8vh,20px);opacity:0;pointer-events:none}
+.ow{--wb:min(calc(66vh * 1.5888),60vw);--hb:min(66vh,calc(60vw / 1.5888));--sw:min(300px,calc((100vw - var(--wb)) / 2 - 52px))} /* = the size of the window in the middle (same maths as fit() in Opening.jsx) */
+.op-spots{position:absolute;z-index:3;top:calc(50vh - .0667 * var(--hb));transform:translateY(-50%);width:var(--sw);display:grid;gap:clamp(10px,1.8vh,20px);opacity:0;pointer-events:none}
 .op-spots-l{left:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}.op-spots-r{right:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}
 .op-spot{display:grid;grid-template-rows:auto auto 1fr;gap:4px;text-align:left;padding:0 0 12px;border:1px solid #FF8C1855;border-radius:14px;background:#150c08cc;backdrop-filter:blur(4px);overflow:hidden;cursor:pointer;color:#FFF3DD;transition:transform .25s cubic-bezier(.2,1.2,.4,1),border-color .2s,box-shadow .25s}
 .op-spot:hover,.op-spot:focus-visible{transform:translateY(-5px);border-color:#FF8C18;box-shadow:0 14px 34px #FF7A0044}
@@ -98,8 +98,6 @@
 
 /* ===== Phones & tablets: same story, no 3D window ===== */
 .ow.on{touch-action:none}
-.ow.flat .ow-win,.ow.flat .ow-clip{position:absolute;inset:0}
-.ow.flat .ow-desk{left:0;top:0;width:100%;height:100%;transform:none}
 .ow.mob .op-hero{padding:0 7vw 12vh;gap:clamp(10px,2vh,18px)}
 .ow.mob .op-name{font-size:clamp(36px,min(15vw,12vh),84px);line-height:1}
 .ow.mob .op-role{font-size:clamp(11px,3.2vw,15px);letter-spacing:.14em;line-height:1.7}
@@ -110,23 +108,11 @@
 .ow.mob .op-tools small{width:100%;text-align:center;margin:0}
 .ow.mob .op-skip{top:max(10px,env(safe-area-inset-top));right:10px;padding:12px;font-size:12px}
 .ow.mob .op-scroll{bottom:max(18px,env(safe-area-inset-bottom));font-size:12px;padding:10px 20px}
-.ow.flat .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;translate:0 -52%}
-.ow.flat .op-spots{position:static;transform:none;width:auto;gap:12px}
-.ow.flat .op-spots-r .op-spothead{visibility:hidden}
-.ow.flat .op-spot-img{height:clamp(70px,13vh,110px)}
-.ow.flat .op-spot b{font-size:16px}
-.ow.flat .op-spot small{font-size:12px;-webkit-line-clamp:3}
-.ow.flat .op-spot{min-height:48px}
-.ow.flat .op-spots{pointer-events:none}
 @media (max-height:520px){
   .ow.mob .op-logo{display:none}
   .ow.mob .op-hero{gap:8px;padding-bottom:9vh}
   .ow.mob .op-contact{flex-direction:row;width:auto}.ow.mob .op-contact a,.ow.mob .op-contact button{min-height:44px}
   .ow.mob .op-tools{padding:5px 12px;border-radius:99px;flex-wrap:nowrap}.ow.mob .op-tools small{display:none}.ow.mob .op-tools img{width:26px;height:26px}
-  .ow.flat .op-spotwrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;translate:0 -50%;top:48%}
-  .ow.flat .op-spots{display:contents}
-  .ow.flat .op-spots-l .op-spothead{grid-column:1/-1}.ow.flat .op-spots-r .op-spothead{display:none}
-  .ow.flat .op-spot-img{height:clamp(70px,27vh,112px)}.ow.flat .op-spot b{font-size:15px}.ow.flat .op-spot small{display:none}
 }
 }
 @media (hover:none){.op-tool::after,.op-tool::before{display:none}}
@@ -135,12 +121,7 @@
 .ow.mob .op-name{display:flex;flex-wrap:wrap;justify-content:center}
 .ow.mob .op-name .op-w:not(:last-child) .op-ch.sp{display:none}
 .ow.mob .op-name .op-w{margin:0 .13em}
-.ow.flat .op-spot small{display:-webkit-box}
-@media (max-height:520px){.ow.flat .op-spot small{display:none}}
 
-.ow.flat .op-spots{opacity:1;pointer-events:inherit}
-.ow.flat .op-spotwrap{pointer-events:none}
-.ow.flat.on .ow-desk .hs-bar{opacity:0}   /* while you are still in the opening, the desktop behind the cards is just atmosphere */
 
 .ow.mob .op-scroll i{display:none}
 .ow.mob .op-scroll{padding:10px 20px}
@@ -149,3 +130,12 @@
 .ow.mob .op-spot{backdrop-filter:none;-webkit-backdrop-filter:none;background:#150c08ee}
 .ow.mob.on .ow-win{will-change:transform,opacity}
 .ow.mob.on .ow-clip{contain:paint}
+
+/* portrait phones & tablets: the window sits near the top, the four spotlight cards (2 + 2) underneath */
+.ow.pt .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:var(--sy,55vh);pointer-events:none}
+.ow.pt .op-spots{position:static;transform:none;width:auto;gap:10px}
+.ow.pt .op-spots-r .op-spothead{visibility:hidden}
+.ow.pt .op-spot-img{height:clamp(60px,9vh,100px)}
+.ow.pt .op-spot b{font-size:16px}
+.ow.pt .op-spot small{display:-webkit-box;font-size:12px;-webkit-line-clamp:2}
+@media (max-height:760px){.ow.pt .op-spot small{display:none}}
