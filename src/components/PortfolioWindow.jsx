@@ -15,7 +15,7 @@ const Ico = ({ id }) => <img src={asset(`/assets/icons/${id}.webp`)} alt="" />;
 // Window grows from the clicked icon (FLIP: icon rect → window rect), overshoots slightly, then reveals content.
 export default function PortfolioWindow({ id, origin, onNav, onClosed, focus }) { // focus = 'rigging' | 'animation' | 'modelling' | 'illustration' | 'projects' (role-focused version) or undefined (the normal portfolio)
   const list = focus ? FOCUS[focus].nav.map((k) => sections.find((s) => s.id === k)) : sections;
-  const [dockOpen, setDockOpen] = useDockOpen(), sec = sections.find((s) => s.id === id), ttl = id === 'opinions' ? 'Others’ opinions' : sec.label, el = useRef(), [filter, setFilter] = useState('ALL'), [shown, setShown] = useState(false), [closing, setClosing] = useState(false), [more, setMore] = useState(false); // more = content below → floating ▼ button (focused version)
+  const [dockOpen, setDockOpen] = useDockOpen(), sec = sections.find((s) => s.id === id), ttl = id === 'opinions' ? 'Others’ opinions' : sec.label, el = useRef(), [filter, setFilter] = useState('ALL'), [shown, setShown] = useState(false), [closing, setClosing] = useState(false), [folded, setFolded] = useState(false), [more, setMore] = useState(false); // folded = the open tab's sub-tabs are collapsed · more = content below → floating ▼ button (focused version)
   const flip = (reverse, done) => { const w = el.current, r = w.getBoundingClientRect(); if (!origin || reducedMotion()) return done();
     const dx = origin.left + origin.width / 2 - (r.left + r.width / 2), dy = origin.top + origin.height / 2 - (r.top + r.height / 2);
     const from = `translate(${dx}px,${dy}px) scale(${origin.width / r.width},${origin.height / r.height})`;
@@ -24,7 +24,7 @@ export default function PortfolioWindow({ id, origin, onNav, onClosed, focus }) 
   useLayoutEffect(() => { flip(false, () => setShown(true)); }, []);
   const toTop = () => { const w = el.current; if (!w) return; // desktop scrolls .wbody, phones/tablets scroll .wmain → reset every possible scroller (instantly, even if CSS says smooth)
     ['.wbody', '.wmain', '.content'].forEach((q) => { const n = w.querySelector(q); if (!n) return; try { n.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch { n.scrollTop = 0; } }); };
-  useEffect(() => { setFilter('ALL'); }, [id]);
+  useEffect(() => { setFilter('ALL'); setFolded(false); }, [id]);
   useEffect(() => { const r = el.current?.querySelector('.rail'), b = r?.querySelector('button.on'); if (r && b) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }, [id, shown]); // phone bottom bar: keep the current section centred
   useEffect(() => { toTop(); const r = requestAnimationFrame(toTop); return () => cancelAnimationFrame(r); }, [id, filter]); // new section OR new category → back to the top
   const close = () => { if (closing || focus) return; play('close'); setClosing(true); setShown(false); flip(true, onClosed); };
@@ -48,8 +48,8 @@ export default function PortfolioWindow({ id, origin, onNav, onClosed, focus }) 
       {!focus && <header className="whead"><Ico id={id} /><div><h2>{ttl}</h2>{sec.sub.map((l, i) => <p key={i}>{l}</p>)}</div></header>}
       <div className="wmain">
         <nav className="side" aria-label="Sections">
-          {list.map((s) => { const here = s.id === id, open = here && shown; return (<div className="grp" key={s.id}>
-            <button className={here ? 'on' : ''} onClick={() => (here ? setFilter('ALL') : onNav(s.id))} aria-current={here ? 'page' : undefined} aria-expanded={s.filters ? open : undefined}><Ico id={s.id} />{s.label}{s.filters && <i className="chev" />}</button>
+          {list.map((s) => { const here = s.id === id, open = here && shown && !folded; return (<div className="grp" key={s.id}>
+            <button className={here ? 'on' : ''} onClick={() => (!here ? onNav(s.id) : s.filters ? setFolded((f) => !f) : setFilter('ALL'))} aria-current={here ? 'page' : undefined} aria-expanded={s.filters ? open : undefined}><Ico id={s.id} />{s.label}{s.filters && <i className="chev" />}</button>
             {s.filters && <div className={'sub' + (open ? ' open' : '')} aria-hidden={!open}><div className="subin" role="group" aria-label={`${s.label} categories`}>
               {s.filters.map((f, k) => <button key={f} style={{ '--k': k }} tabIndex={open ? 0 : -1} data-sfx="tick" className={f === filter ? 'on' : ''} onClick={() => setFilter(f)} aria-pressed={f === filter}><SwIcon name={f} />{f}</button>)}</div></div>}
           </div>); })}

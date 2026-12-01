@@ -88,3 +88,18 @@ html .cs .cc-who,html .cs .cc-who *{display:none}
 }
 @media (max-height:480px){html .cs .cc-list{grid-template-columns:minmax(0,1fr)!important}html .cs .cc-btn{min-height:52px}.cc-copy{min-height:52px}html .cs-head{display:none}}
 html:not(.compact) .ab-con .cc-list li{grid-template-columns:minmax(0,1fr)}
+
+/* copy-on-click rows */
+button.cc-btn{width:100%;text-align:left;cursor:pointer;font:inherit}
+.cc-btn.ok{border-color:var(--lime);background:linear-gradient(135deg,#25330f,#1b100b)}
+.cc-btn.ok b{color:var(--lime)}.cc-btn.ok i{background:var(--lime)}.cc-btn.ok em{color:var(--lime)}
+.cc-btn em svg{width:18px;height:18px;display:block}
+.cc-btn i,.cc-btn b,.cc-btn em{transition:background .2s,color .2s}
+.cc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+a.cc-copy{text-decoration:none}.cc-copy:hover{background:#ff8c1822}
+/* About paper (desktop): rows copy on click, the little open-app button isn't needed there */
+html:not(.compact) .ab-con .cc-copy{display:none}
+.ab-con .cc-btn.ok{background:#e9f7c8;border-color:#6f9a1c}.ab-con .cc-btn.ok b{color:#3f6a00}.ab-con .cc-btn.ok i{background:var(--lime)}.ab-con .cc-btn.ok em{color:#3f6a00}
+html.compact .ab-con .cc-copy{color:#7a3a10;border-color:#b66a1fbb}
+html .ab-con a.cc-copy{display:flex!important;padding:0;text-decoration:none;border-bottom:0}
+html:not(.compact) .ab-con a.cc-copy{display:none!important}

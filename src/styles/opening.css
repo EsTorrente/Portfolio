@@ -75,9 +75,6 @@
 .ow{--wb:min(calc(66vh * 1.4871),60vw);--hb:min(66vh,calc(60vw / 1.4871));--sw:min(300px,calc((100vw - var(--wb)) / 2 - 52px))} /* = the size of the window in the middle (same maths as fit() in Opening.jsx) */
 .op-spots{position:absolute;z-index:3;top:calc(50vh - .037 * var(--hb));transform:translateY(-50%);width:var(--sw);display:grid;gap:clamp(10px,1.8vh,20px);opacity:0;pointer-events:none}
 .op-spots-l{left:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}.op-spots-r{right:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}
-.op-spotlabel{position:absolute;z-index:3;left:0;right:0;top:calc(50vh - .537 * var(--hb) - 44px);display:grid;justify-items:center;gap:4px;text-align:center;opacity:0;pointer-events:none}
-.op-spotlabel b{font:650 clamp(20px,2vw,28px)/1 var(--serif);font-variation-settings:'SOFT' 100;color:#FFF3DD;letter-spacing:0}.op-spotlabel b i{font-style:normal;color:#B5E04A;margin-right:.35em;font-size:.8em}
-.op-spotlabel small{font:500 clamp(11.5px,.9vw,13px) var(--mono);color:#FFD36A;letter-spacing:.02em}
 .op-spot{display:grid;grid-template-rows:auto auto 1fr;gap:4px;text-align:left;padding:0 0 12px;border:1px solid #FF8C1855;border-radius:14px;background:#150c08cc;backdrop-filter:blur(4px);overflow:hidden;cursor:pointer;color:#FFF3DD;transition:transform .25s cubic-bezier(.2,1.2,.4,1),border-color .2s,box-shadow .25s}
 .op-spot:hover,.op-spot:focus-visible{transform:translateY(-5px);border-color:#FF8C18;box-shadow:0 14px 34px #FF7A0044}
 .op-spot-img{position:relative;display:block;height:clamp(64px,12vh,130px);overflow:hidden;background:#0a0604}
@@ -94,3 +91,45 @@
 /* console: the whole sentence is laid out from the start (the untyped part is invisible), so the text never shifts while it types */
 .op-console p{text-align:left;font-family:var(--mono,'JetBrains Mono',monospace);font-weight:500;font-size:clamp(15px,1.55vw,24px);line-height:1.7;width:min(1120px,88vw)}
 .op-ghost{visibility:hidden}
+
+.op-spotwrap{display:contents}
+.op-spothead{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--mono);letter-spacing:.06em;color:#FFD36A}
+.op-spothead i{font-style:normal;color:#B5E04A;font-size:13px}.op-spothead:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#FF8C1866,transparent)}
+
+/* ===== Phones & tablets: same story, no 3D window ===== */
+.ow.on{touch-action:none}
+.ow.mob .ow-win,.ow.mob .ow-clip{position:absolute;inset:0}
+.ow.mob .ow-desk{left:0;top:0;width:100%;height:100%;transform:none}
+.ow.mob .op-hero{padding:0 7vw 12vh;gap:clamp(10px,2vh,18px)}
+.ow.mob .op-name{font-size:clamp(36px,min(15vw,12vh),84px);line-height:1}
+.ow.mob .op-role{font-size:clamp(11px,3.2vw,15px);letter-spacing:.14em;line-height:1.7}
+.ow.mob .op-contact{flex-direction:column;align-items:stretch;width:min(320px,100%)}
+.ow.mob .op-contact a,.ow.mob .op-contact button{justify-content:center;min-height:48px;font-size:14px}
+.ow.mob .op-tools{padding:8px 14px;flex-wrap:wrap;justify-content:center;border-radius:20px;max-width:92vw}
+.ow.mob .op-tools img{width:28px;height:28px}
+.ow.mob .op-tools small{width:100%;text-align:center;margin:0}
+.ow.mob .op-skip{top:max(10px,env(safe-area-inset-top));right:10px;padding:12px;font-size:12px}
+.ow.mob .op-scroll{bottom:max(18px,env(safe-area-inset-bottom));font-size:12px;padding:10px 20px}
+.ow.mob .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-52%)}
+.ow.mob .op-spots{position:static;transform:none;width:auto;gap:12px}
+.ow.mob .op-spots-r .op-spothead{visibility:hidden}
+.ow.mob .op-spot-img{height:clamp(70px,13vh,110px)}
+.ow.mob .op-spot b{font-size:16px}
+.ow.mob .op-spot small{font-size:12px;-webkit-line-clamp:3}
+.ow.mob .op-spot{min-height:48px}
+.ow.mob .op-spots{pointer-events:none}
+@media (max-height:520px){
+  .ow.mob .op-logo,.ow.mob .op-tools{display:none}
+  .ow.mob .op-spotwrap{grid-template-columns:repeat(2,minmax(0,1fr));top:50%;gap:10px;transform:translateY(-54%)}.ow.mob .op-spots{gap:10px}
+  .ow.mob .op-spot small{display:none}.ow.mob .op-spot-img{height:clamp(36px,11vh,56px)}.ow.mob .op-spot b{font-size:14px;padding-top:4px}.ow.mob .op-scroll{bottom:6px;transform:scale(.8);transform-origin:bottom center}
+  .ow.mob .op-spots-r .op-spothead{display:none}.ow.mob .op-spots-l .op-spothead{display:none}
+  .ow.mob .op-contact{flex-direction:row;width:auto}
+}
+@media (hover:none){.op-tool::after,.op-tool::before{display:none}}
+
+.op-w{display:inline-block;white-space:nowrap}
+.ow.mob .op-name{display:flex;flex-wrap:wrap;justify-content:center}
+.ow.mob .op-name .op-w:not(:last-child) .op-ch.sp{display:none}
+.ow.mob .op-name .op-w{margin:0 .13em}
+.ow.mob .op-spot small{display:-webkit-box}
+@media (max-height:520px){.ow.mob .op-spot small{display:none}}

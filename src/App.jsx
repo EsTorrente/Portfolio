@@ -53,7 +53,7 @@ export default function App() {
   const [phase, setPhase] = useState(reducedMotion() || (fromHash() && !route().focus) ? 'done' : 'intro'); // intro → reveal → done (a focused link still shows the loading screen, but never the boot story)
   // NEW desktop opening (console → flash → intro → scroll into the real desktop). Only on a desktop-class screen, for the plain portfolio link (no #/section, no focused version, no reduced motion).
   // Phones, tablets, focused links and deep links keep the loading screen below, exactly as before.
-  const [opening, setOpening] = useState(() => !reducedMotion() && !route().id && !route().focus && matchMedia('(pointer:fine) and (min-width:761px)').matches);
+  const [opening, setOpening] = useState(() => !reducedMotion() && !route().id && !route().focus); // desktop AND phones/tablets (phones get the same story without the 3D window)
   const [reenter, setReenter] = useState(false); // true while the opening is replaying from the desktop (scroll up on the desktop → fly back out of the window)
   const [gamePlayed, setGamePlayed] = useState(false), [pct, setPct] = useState(0), [loaded, setLoaded] = useState(false), [minTime, setMinTime] = useState(false), [music, setMusic] = useState(M.getState());
   useEffect(() => { preloadAll(setPct).then(() => setLoaded(true)); return M.subscribe(setMusic); }, []); // everything loads behind the intro logo

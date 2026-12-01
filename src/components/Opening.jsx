@@ -42,7 +42,7 @@ function ScatterText({ text }) {
     el.addEventListener('pointermove', mv); el.addEventListener('pointerleave', lv);
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', lv); nodes.forEach((n) => { n.style.transform = ''; }); };
   }, []);
-  return <h1 className="op-name" ref={root} aria-label={text}>{[...text].map((c, i) => <span key={i} className={'op-ch' + (c === ' ' ? ' sp' : '')} aria-hidden="true">{c === ' ' ? '\u00A0' : c}</span>)}</h1>;
+  return <h1 className="op-name" ref={root} aria-label={text}>{text.split(' ').map((w, wi, all) => <span key={wi} className="op-w" aria-hidden="true">{[...w].map((c, i) => <span key={i} className="op-ch">{c}</span>)}{wi < all.length - 1 && <span className="op-ch sp">{'\u00A0'}</span>}</span>)}</h1>;
 }
 
 // Email / phone: click copies the value and shows "Copied!" on the button itself (LinkedIn stays a normal link).
@@ -61,7 +61,8 @@ function CopyChip({ value, Icon, label, kind }) {
 
 export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
-  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spl = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
+  const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches); // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
+  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
   loadedRef.current = loaded;
   const pickRef = useRef(onPick); pickRef.current = onPick;
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
@@ -90,7 +91,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const re = !!reenter, auto = reenter === 'auto', calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // reenter === 'auto' (the BACK TO INTRO button) flies out by itself · true (scroll up) waits for the wheel
     const S = { T1: re ? 1 : 0, s: re ? 1 : 0, v: 0, dT: re && !auto ? 1 : 0, d: re ? 1 : 0, armed: !re || auto, want: false, hx: 0, hy: 0, dv: 0, lockB: 0, back: 0, lock: 0, tx: 0, ty: 0, mx: 0, my: 0, last: performance.now(), done: false }, G = {};
     let raf, txt = 'SCROLL';
-    const fit = () => { const vw = innerWidth, vh = innerHeight, Wb = Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
+    const fit = () => { const vw = innerWidth, vh = innerHeight; if (mob) { G.vw = vw; G.vh = vh; G.zEnd = 0; return; } const Wb = Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
       Object.assign(win.current.style, { width: Wb + 'px', height: Hb + 'px', left: vw / 2 - Wb * ox + 'px', top: vh / 2 - Hb * oy + 'px', transformOrigin: `${ox * 100}% ${oy * 100}%` }); // the screen area's centre sits at the viewport centre → the dolly is exact
       Object.assign(clip.current.style, { left: IX * 100 + '%', top: IY * 100 + '%', width: IW * 100 + '%', height: IH * 100 + '%' });
       desk.current.style.setProperty('--ds', (IWp / vw).toFixed(5)); // the real desktop (100vw × 100vh) shrunk to fit the screen area
@@ -118,19 +119,20 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
       const s = S.s, sc = Math.min(1, Math.max(0, s)), b = Math.min(1, Math.max(0, S.d)), vh = G.vh;
       const x = lerp(G.vw * 0.06, 0, sc), y = (1 - s) * vh * 0.95 + Math.sin(now / 900) * 6 * (1 - b) * sc, z = lerp(-950, 0, sc) + b * G.zEnd;
       const rY = lerp(-14, 0, sc) + S.mx * 4 * (1 - b) * sc, rX = lerp(8, 0, sc) - S.my * 3 * (1 - b) * sc, rZ = -Math.sin(b * Math.PI) * 1.6;
+      if (mob) { win.current.style.opacity = smooth(b / 0.8).toFixed(3); win.current.style.transform = `scale(${lerp(0.94, 1, b).toFixed(4)})`; } else {
       win.current.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) rotateZ(${rZ.toFixed(2)}deg)`;
-      win.current.style.opacity = smooth(s / 0.4).toFixed(3);
+      win.current.style.opacity = smooth(s / 0.4).toFixed(3); }
       const h = 1 - smooth(s / 0.5); if (hero.current) { hero.current.style.opacity = h.toFixed(3); hero.current.style.transform = `translate3d(0,${(-s * vh * 0.5).toFixed(1)}px,0)`; hero.current.style.visibility = h < 0.02 ? 'hidden' : 'visible';
         if (h >= 0.02 && !calm) [...hero.current.children].forEach((n, i) => { const d = [[10, 7], [22, 14], [14, 9], [8, 5], [5, 3]][i] || [6, 4]; // soft parallax: each hero layer drifts against the cursor by a different amount + a slow idle float
           n.style.translate = `${(-S.hx * d[0] + Math.sin(now / 1700 + i * 0.9) * 3).toFixed(2)}px ${(-S.hy * d[1] + Math.cos(now / 2100 + i * 1.3) * 4).toFixed(2)}px`; }); }
-      const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
-      { const o = smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
-        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
-        if (spl.current) spl.current.style.opacity = o.toFixed(3); }
+      const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (mob ? 1 - smooth(b / 0.7) : STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
+      { const o = mob ? smooth((s - 0.4) / 0.5) * (1 - smooth(b / 0.5)) : smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
+        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = mob ? `translate(0,${((1 - o) * 36).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
+      }
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
         if (back.current) { const o2 = smooth((s - 0.85) / 0.15) * (1 - smooth(S.d / 0.08)); back.current.style.opacity = o2.toFixed(3); back.current.style.pointerEvents = o2 > 0.5 ? 'auto' : 'none'; }
-        const t = S.want && !loadedRef.current ? 'LOADING THE DESKTOP…' : S.T1 === 1 ? 'SCROLL TO ENTER' : 'SCROLL'; if (t !== txt) { txt = t; setHintTxt(t); } }
+        const t = S.want && !loadedRef.current ? 'LOADING THE DESKTOP…' : S.T1 === 1 ? (mob ? 'SWIPE UP TO ENTER' : 'SCROLL TO ENTER') : (mob ? 'SWIPE UP' : 'SCROLL'); if (t !== txt) { txt = t; setHintTxt(t); } }
       if (S.dT >= 1 && S.d >= 0.995 && S.armed && !S.done) { S.done = true; cancelAnimationFrame(raf); ['.ow-win', '.ow-clip', '.ow-desk'].forEach((q) => { const n = document.querySelector(q); if (n) n.style.cssText = ''; }); onDone(); } };
     const tick = (now) => { const dt = Math.min(64, now - S.last); S.last = now; render(now, dt); if (!S.done) raf = requestAnimationFrame(tick); };
     on(addEventListener); fit(); render(performance.now(), 16.7); // first frame is drawn before the browser paints (no flash when re-entering from the desktop)
@@ -138,12 +140,12 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     return () => { cancelAnimationFrame(raf); on(removeEventListener); };
   }, [active, step]);
 
-  return (<div className={'ow' + (active ? ' on' : '')}>
+  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div></div>
-      {active && <img className="ow-frame" src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
+      {active && !mob && <img className="ow-frame" src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
     </div>
     {active && step === 'console' && <div className="op-console" role="status"><p>{MSG.slice(0, typed)}<i className="op-caret" /><span className="op-ghost" aria-hidden="true">{MSG.slice(typed)}</span></p></div>}
     {active && step === 'hero' && (<>
@@ -158,11 +160,11 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
         </nav>
         <div className="op-tools" aria-label="Software I use"><small>TOOLS</small>{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div>
       </section>
-      <div className="op-spotlabel" ref={spl} aria-hidden="true"><b><i>✦</i>Spotlight</b><small>A few highlights. The full portfolio is in the window.</small></div>
-      {[['l', SPOTS.slice(0, 2), spL], ['r', SPOTS.slice(2), spR]].map(([k, list, rf]) => (<div key={k} ref={rf} className={'op-spots op-spots-' + k} role="list" aria-label="Spotlight: featured projects">{list.map((s) => (
-        <button key={s.key} role="listitem" className="op-spot" onClick={() => { onPick?.(s); ctl.current.skip?.(); }} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
-          <span className="op-spot-img"><Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /><em>{s.tag}</em></span>
-          <b>{s.title}</b><small>{s.text}</small></button>))}</div>))}
+      <div className="op-spotwrap">{[['l', SPOTS.slice(0, 2), spL], ['r', SPOTS.slice(2), spR]].map(([k, list, rf]) => (<div key={k} ref={rf} className={'op-spots op-spots-' + k} role="list" aria-label="Spotlight: featured projects">
+        <span className="op-spothead" aria-hidden="true"><i>✦</i>Spotlight</span>{list.map((s) => (
+          <button key={s.key} role="listitem" className="op-spot" onClick={() => { onPick?.(s); ctl.current.skip?.(); }} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
+            <span className="op-spot-img"><Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /><em>{s.tag}</em></span>
+            <b>{s.title}</b><small>{s.text}</small></button>))}</div>))}</div>
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down to enter the portfolio"><span>{hintTxt}</span><i /></button>
       <button className="op-back" ref={back} onClick={() => ctl.current.back?.()} aria-label="Scroll up to go back to the intro" style={{ opacity: 0, pointerEvents: 'none' }}><i /><span>BACK TO INTRO</span></button>
       <button className="op-skip" onClick={() => ctl.current.skip?.()}>SKIP INTRO ›</button>
