@@ -62,7 +62,7 @@ function CopyChip({ value, Icon, label, kind }) {
 export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
   const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches); // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
-  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
+  const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spW = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
   loadedRef.current = loaded;
   const pickRef = useRef(onPick); pickRef.current = onPick;
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
@@ -108,7 +108,14 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const key = (e) => { const k = e.key; if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.target.closest?.('a,button,[tabindex]'))) { e.preventDefault(); add(220); } else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); add(-220); } else if (k === 'End') ctl.current.skip(); else if (k === 'Home') { S.T1 = 0; S.dT = 0; } };
     let ty0 = 0; const ts = (e) => { ty0 = e.touches[0].clientY; }, tm = (e) => { const y = e.touches[0].clientY; add((ty0 - y) * 2.2); ty0 = y; };
     const pm = (e) => { S.tx = (e.clientX / innerWidth) * 2 - 1; S.ty = (e.clientY / innerHeight) * 2 - 1; };
-    const on = (m) => { m('wheel', wheel, { passive: true }); m('keydown', key); m('touchstart', ts, { passive: true }); m('touchmove', tm, { passive: true }); m('pointermove', pm, { passive: true }); m('resize', fit); };
+    // phone tilt (gyroscope) drives the same soft parallax the mouse does on desktop; iOS asks for permission on the first tap
+    let gyOn = false;
+    const gy = (e) => { if (e.gamma == null || e.beta == null) return; const a = screen.orientation?.angle ?? window.orientation ?? 0; let gx, gyv;
+      if (a === 90) { gx = e.beta; gyv = -e.gamma; } else if (a === 270 || a === -90) { gx = -e.beta; gyv = e.gamma; } else { gx = e.gamma; gyv = e.beta; }
+      if (S.by0 == null) S.by0 = gyv; S.by0 += (gyv - S.by0) * 0.004; S.tx = Math.max(-1, Math.min(1, gx / 18)); S.ty = Math.max(-1, Math.min(1, (gyv - S.by0) / 18)); };
+    const startGyro = () => { if (gyOn || typeof DeviceOrientationEvent === 'undefined') return; const go = () => { gyOn = true; addEventListener('deviceorientation', gy); };
+      if (DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then((r) => r === 'granted' && go()).catch(() => {}); else go(); };
+    const on = (m) => { if (mob) m('touchend', startGyro, { passive: true }); m('wheel', wheel, { passive: true }); m('keydown', key); m('touchstart', ts, { passive: true }); m('touchmove', tm, { passive: true }); if (!mob) m('pointermove', pm, { passive: true }); m('resize', fit); };
     ctl.current.skip = () => { S.T1 = 1; S.lock = 0; if (loadedRef.current) S.dT = 1; else { S.dT = 0.3; S.want = true; } }; ctl.current.next = () => add(400); ctl.current.back = () => add(-220);
     const render = (now, dt) => {
       const f = Math.min(3, dt / 16.7);
@@ -119,7 +126,9 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
       const s = S.s, sc = Math.min(1, Math.max(0, s)), b = Math.min(1, Math.max(0, S.d)), vh = G.vh;
       const x = lerp(G.vw * 0.06, 0, sc), y = (1 - s) * vh * 0.95 + Math.sin(now / 900) * 6 * (1 - b) * sc, z = lerp(-950, 0, sc) + b * G.zEnd;
       const rY = lerp(-14, 0, sc) + S.mx * 4 * (1 - b) * sc, rX = lerp(8, 0, sc) - S.my * 3 * (1 - b) * sc, rZ = -Math.sin(b * Math.PI) * 1.6;
-      if (mob) { win.current.style.opacity = smooth(b / 0.8).toFixed(3); win.current.style.transform = `scale(${lerp(0.94, 1, b).toFixed(4)})`; } else {
+      if (mob) { // the portfolio's desktop is already glowing dimly behind the spotlight cards (so you can see where you are going), tilts with the phone, then brightens as you dive in
+        win.current.style.opacity = Math.max(smooth(b / 0.8), smooth((s - 0.3) / 0.5) * 0.42).toFixed(3); win.current.style.filter = `brightness(${lerp(0.62, 1, smooth(b)).toFixed(2)})`;
+        win.current.style.transform = `translate3d(${(-S.mx * 18 * (1 - b)).toFixed(1)}px,${(-S.my * 12 * (1 - b)).toFixed(1)}px,0) scale(${lerp(1.07, 1, b).toFixed(4)})`; } else {
       win.current.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) rotateZ(${rZ.toFixed(2)}deg)`;
       win.current.style.opacity = smooth(s / 0.4).toFixed(3); }
       const h = 1 - smooth(s / 0.5); if (hero.current) { hero.current.style.opacity = h.toFixed(3); hero.current.style.transform = `translate3d(0,${(-s * vh * 0.5).toFixed(1)}px,0)`; hero.current.style.visibility = h < 0.02 ? 'hidden' : 'visible';
@@ -127,7 +136,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
           n.style.translate = `${(-S.hx * d[0] + Math.sin(now / 1700 + i * 0.9) * 3).toFixed(2)}px ${(-S.hy * d[1] + Math.cos(now / 2100 + i * 1.3) * 4).toFixed(2)}px`; }); }
       const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (mob ? 1 - smooth(b / 0.7) : STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
       { const o = mob ? smooth((s - 0.4) / 0.5) * (1 - smooth(b / 0.5)) : smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
-        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = mob ? `translate(0,${((1 - o) * 36).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
+        (mob ? [[spW, 0]] : [[spL, -1], [spR, 1]]).forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = mob ? `translate(0,${((1 - o) * 36).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
       }
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
@@ -135,9 +144,9 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
         const t = S.want && !loadedRef.current ? 'LOADING THE DESKTOP…' : S.T1 === 1 ? (mob ? 'SWIPE UP TO ENTER' : 'SCROLL TO ENTER') : (mob ? 'SWIPE UP' : 'SCROLL'); if (t !== txt) { txt = t; setHintTxt(t); } }
       if (S.dT >= 1 && S.d >= 0.995 && S.armed && !S.done) { S.done = true; cancelAnimationFrame(raf); ['.ow-win', '.ow-clip', '.ow-desk'].forEach((q) => { const n = document.querySelector(q); if (n) n.style.cssText = ''; }); onDone(); } };
     const tick = (now) => { const dt = Math.min(64, now - S.last); S.last = now; render(now, dt); if (!S.done) raf = requestAnimationFrame(tick); };
-    on(addEventListener); fit(); render(performance.now(), 16.7); // first frame is drawn before the browser paints (no flash when re-entering from the desktop)
+    on(addEventListener); if (mob && typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) startGyro(); fit(); render(performance.now(), 16.7); // first frame is drawn before the browser paints (no flash when re-entering from the desktop)
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); on(removeEventListener); };
+    return () => { cancelAnimationFrame(raf); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '')}>
@@ -160,7 +169,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
         </nav>
         <div className="op-tools" aria-label="Software I use"><small>TOOLS</small>{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div>
       </section>
-      <div className="op-spotwrap">{[['l', SPOTS.slice(0, 2), spL], ['r', SPOTS.slice(2), spR]].map(([k, list, rf]) => (<div key={k} ref={rf} className={'op-spots op-spots-' + k} role="list" aria-label="Spotlight: featured projects">
+      <div className="op-spotwrap" ref={spW}>{[['l', SPOTS.slice(0, 2), spL], ['r', SPOTS.slice(2), spR]].map(([k, list, rf]) => (<div key={k} ref={rf} className={'op-spots op-spots-' + k} role="list" aria-label="Spotlight: featured projects">
         <span className="op-spothead" aria-hidden="true"><i>✦</i>Spotlight</span>{list.map((s) => (
           <button key={s.key} role="listitem" className="op-spot" onClick={() => { onPick?.(s); ctl.current.skip?.(); }} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
             <span className="op-spot-img"><Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /><em>{s.tag}</em></span>

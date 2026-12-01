@@ -103,3 +103,19 @@ html:not(.compact) .ab-con .cc-copy{display:none}
 html.compact .ab-con .cc-copy{color:#7a3a10;border-color:#b66a1fbb}
 html .ab-con a.cc-copy{display:flex!important;padding:0;text-decoration:none;border-bottom:0}
 html:not(.compact) .ab-con a.cc-copy{display:none!important}
+
+/* ===== tablets: the contact card adapts ===== */
+html.compact:not(.wideabout) .ab-con{width:100%;max-width:none;box-sizing:border-box;grid-column:1/-1}
+/* landscape tablets use the drawn paper layout: same compact buttons as desktop, no name block, no side chips */
+html.wideabout .ab-con .cc-who{display:none!important}
+html.compact.wideabout .ab-con .cc{gap:.5cqw}
+html.compact.wideabout .ab-con .cc-list{gap:.4cqw}
+html.compact.wideabout .ab-con .cc-btn,html.compact.wideabout .ab-con a.cc-btn{min-height:max(36px,3.2cqw);padding:.35cqw .7cqw;gap:.6cqw;border-radius:.8cqw;box-shadow:0 .15cqw 0 #b66a1f55}
+html.compact.wideabout .ab-con .cc-btn i{width:max(26px,2.4cqw);height:max(26px,2.4cqw);border-radius:.6cqw}
+html.compact.wideabout .ab-con .cc-btn b{font-size:max(11px,.85cqw)!important}
+html.compact.wideabout .ab-con .cc-btn small{display:none!important}
+html.compact.wideabout .ab-con .cc-btn em{font-size:1.1cqw}
+html.compact.wideabout .ab-con a.cc-copy{display:none!important}
+html.compact.wideabout .ab-con .cc-list li{grid-template-columns:minmax(0,1fr)}
+/* tablet portrait: wide single column, comfortable rows */
+@media (min-width:600px){html.compact:not(.wideabout) .ab-con .cc-btn small{font-size:14px!important}html.compact:not(.wideabout) .ab-con .cc-list{max-width:620px}}

@@ -110,7 +110,7 @@
 .ow.mob .op-tools small{width:100%;text-align:center;margin:0}
 .ow.mob .op-skip{top:max(10px,env(safe-area-inset-top));right:10px;padding:12px;font-size:12px}
 .ow.mob .op-scroll{bottom:max(18px,env(safe-area-inset-bottom));font-size:12px;padding:10px 20px}
-.ow.mob .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-52%)}
+.ow.mob .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;translate:0 -52%}
 .ow.mob .op-spots{position:static;transform:none;width:auto;gap:12px}
 .ow.mob .op-spots-r .op-spothead{visibility:hidden}
 .ow.mob .op-spot-img{height:clamp(70px,13vh,110px)}
@@ -119,11 +119,15 @@
 .ow.mob .op-spot{min-height:48px}
 .ow.mob .op-spots{pointer-events:none}
 @media (max-height:520px){
-  .ow.mob .op-logo,.ow.mob .op-tools{display:none}
-  .ow.mob .op-spotwrap{grid-template-columns:repeat(2,minmax(0,1fr));top:50%;gap:10px;transform:translateY(-54%)}.ow.mob .op-spots{gap:10px}
-  .ow.mob .op-spot small{display:none}.ow.mob .op-spot-img{height:clamp(36px,11vh,56px)}.ow.mob .op-spot b{font-size:14px;padding-top:4px}.ow.mob .op-scroll{bottom:6px;transform:scale(.8);transform-origin:bottom center}
-  .ow.mob .op-spots-r .op-spothead{display:none}.ow.mob .op-spots-l .op-spothead{display:none}
-  .ow.mob .op-contact{flex-direction:row;width:auto}
+  .ow.mob .op-logo{display:none}
+  .ow.mob .op-hero{gap:8px;padding-bottom:9vh}
+  .ow.mob .op-contact{flex-direction:row;width:auto}.ow.mob .op-contact a,.ow.mob .op-contact button{min-height:44px}
+  .ow.mob .op-tools{padding:5px 12px;border-radius:99px;flex-wrap:nowrap}.ow.mob .op-tools small{display:none}.ow.mob .op-tools img{width:26px;height:26px}
+  .ow.mob .op-spotwrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;translate:0 -50%;top:48%}
+  .ow.mob .op-spots{display:contents}
+  .ow.mob .op-spots-l .op-spothead{grid-column:1/-1}.ow.mob .op-spots-r .op-spothead{display:none}
+  .ow.mob .op-spot-img{height:clamp(70px,27vh,112px)}.ow.mob .op-spot b{font-size:15px}.ow.mob .op-spot small{display:none}
+}
 }
 @media (hover:none){.op-tool::after,.op-tool::before{display:none}}
 
@@ -133,3 +137,7 @@
 .ow.mob .op-name .op-w{margin:0 .13em}
 .ow.mob .op-spot small{display:-webkit-box}
 @media (max-height:520px){.ow.mob .op-spot small{display:none}}
+
+.ow.mob .op-spots{opacity:1;pointer-events:inherit}
+.ow.mob .op-spotwrap{pointer-events:none}
+.ow.mob .ow-desk .hs-bar{opacity:0}   /* while you are still in the opening, the desktop behind the cards is just atmosphere */

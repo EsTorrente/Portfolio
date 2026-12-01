@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { asset, reducedMotion, isMobile, appleVideo } from '../utils/assets';
 import ParticleField from './ParticleField';
+import StarField from './StarField';
+// phones/tablets: the heavy particle simulation is swapped for the same light star field as the opening (smooth on any phone)
+const Particles = ({ dim }) => (isMobile() ? <StarField count={20} size={0.8} alpha={0.7} shooting={false} /> : <ParticleField dim={dim} />);
 
 // Layer order (back → front):  Background.webm  →  particles  →  Foreground.webm (alpha)
 // All three drift slightly against the mouse, the nearer the layer the more it moves.
@@ -49,11 +52,11 @@ export default function ParallaxBackground({ dim = false }) {
       <source src={asset('/assets/backgrounds/backgroundApple.webm')} type="video/webm" />
       <source src={asset('/assets/backgrounds/backgroundApple.mp4')} type="video/mp4" onError={() => setApple(false)} />
     </video>
-    <div ref={pf} className="layer layer-pf"><ParticleField dim={dim} /></div>
+    <div ref={pf} className="layer layer-pf"><Particles dim={dim} /></div>
   </>);
   return (<>
     <video ref={bg} className="layer layer-bg" src={asset('/assets/backgrounds/background.webm')} autoPlay loop muted playsInline preload="auto" aria-hidden="true" {...NOUI} />
-    <div ref={pf} className="layer layer-pf"><ParticleField dim={dim} /></div>
+    <div ref={pf} className="layer layer-pf"><Particles dim={dim} /></div>
     <video ref={fg} className="layer layer-fg" src={asset('/assets/backgrounds/foreground.webm')} autoPlay loop muted playsInline preload="auto" aria-hidden="true" {...NOUI} />
   </>);
 }
