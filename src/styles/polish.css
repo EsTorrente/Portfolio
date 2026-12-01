@@ -79,3 +79,6 @@ html.compact:not(.tablet) .sfxbtn{font-size:10px;padding:0 10px;min-height:34px}
 
 /* phone portrait: icons a little higher now that the game buttons live at the bottom */
 html.compact.portrait:not(.tablet) .icons{top:42.5%}
+
+/* phone landscape: icons centred between the header and the game buttons */
+html.compact:not(.portrait):not(.tablet) .icons{top:49%}
