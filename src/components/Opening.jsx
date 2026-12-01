@@ -62,7 +62,7 @@ function CopyChip({ value, Icon, label, kind }) {
 export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
   const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches);
-  const [pt] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches && innerHeight > innerWidth * 0.9); // portrait phones/tablets: window near the top, spotlight cards underneath // portrait phones/tablets only: no 3D window (landscape art); landscape touch screens get the same window + flanking cards as the desktop
+  const isPt = () => !matchMedia('(pointer:fine) and (min-width:761px)').matches && innerHeight > innerWidth * 0.9; // portrait phones/tablets: window near the top, spotlight cards underneath // portrait phones/tablets only: no 3D window (landscape art); landscape touch screens get the same window + flanking cards as the desktop
   // // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
   const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spW = useRef(), frm = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
   loadedRef.current = loaded;
@@ -93,11 +93,11 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const re = !!reenter, auto = reenter === 'auto', calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // reenter === 'auto' (the BACK TO INTRO button) flies out by itself · true (scroll up) waits for the wheel
     const S = { T1: re ? 1 : 0, s: re ? 1 : 0, v: 0, dT: re && !auto ? 1 : 0, d: re ? 1 : 0, armed: !re || auto, want: false, hx: 0, hy: 0, dv: 0, lockB: 0, back: 0, lock: 0, tx: 0, ty: 0, mx: 0, my: 0, last: performance.now(), done: false }, G = {};
     let raf, txt = 'SCROLL';
-    const fit = () => { const vw = innerWidth, vh = innerHeight; const Wb = pt ? Math.min(vw * 0.94, vh * 0.4 * ART) : Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
+    const fit = () => { const vw = innerWidth, vh = innerHeight, pt = (G.pt = isPt()); win.current.parentNode.classList.toggle('pt', pt); const Wb = pt ? Math.min(vw * 0.94, vh * 0.4 * ART) : Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
       Object.assign(win.current.style, { width: Wb + 'px', height: Hb + 'px', left: vw / 2 - Wb * ox + 'px', top: vh / 2 - Hb * oy + 'px', transformOrigin: `${ox * 100}% ${oy * 100}%` }); // the screen area's centre sits at the viewport centre → the dolly is exact
       Object.assign(clip.current.style, { left: IX * 100 + '%', top: IY * 100 + '%', width: IW * 100 + '%', height: IH * 100 + '%' });
       const ds = Math.max(IWp / vw, (Hb * IH) / vh); desk.current.style.setProperty('--ds', ds.toFixed(5)); // the real desktop (100vw × 100vh) shrunk to COVER the screen area (any aspect ratio, no black bars)
-      G.vw = vw; G.vh = vh; G.zEnd = PERSPECTIVE * (1 - ds); G.offY = pt ? vh * 0.27 - vh / 2 : 0; if (pt) win.current.parentNode.style.setProperty('--sy', vh * 0.27 + Hb * (1 - oy) + 14 + 'px'); }; // at zEnd the screen area is exactly viewport-wide, i.e. the desktop is back at 1:1
+      G.vw = vw; G.vh = vh; G.zEnd = PERSPECTIVE * (1 - ds); G.offY = pt ? vh * 0.27 - vh / 2 : (oy - 0.5) * Hb; if (pt) win.current.parentNode.style.setProperty('--sy', vh * 0.27 + Hb * (1 - oy) + 14 + 'px'); }; // at zEnd the screen area is exactly viewport-wide, i.e. the desktop is back at 1:1
     const add = (dy) => { if (S.done) return; const now = performance.now();
       if (dy > 0) { S.back = 0;
         if (S.T1 === 0) { if (dy > 3) { S.T1 = 1; S.lock = now + 1100; } }                                   // 1st scroll: the window bounces up (the lock swallows trackpad inertia)
@@ -137,7 +137,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
           n.style.translate = `${(-S.hx * d[0] + Math.sin(now / 1700 + i * 0.9) * 3).toFixed(2)}px ${(-S.hy * d[1] + Math.cos(now / 2100 + i * 1.3) * 4).toFixed(2)}px`; }); }
       const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
       { const o = smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
-        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = pt ? `translate(0,${((1 - o) * 30).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
+        [[spL, -1], [spR, 1]].forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = G.pt ? `translate(0,${((1 - o) * 30).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
       }
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
@@ -150,7 +150,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     return () => { cancelAnimationFrame(raf); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
-  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (pt ? ' pt' : '')}>
+  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>

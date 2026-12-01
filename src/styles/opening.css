@@ -73,7 +73,7 @@
 
 /* ===== Project spotlights (4 cards under the tools row) ===== */
 .ow{--wb:min(calc(66vh * 1.5888),60vw);--hb:min(66vh,calc(60vw / 1.5888));--sw:min(300px,calc((100vw - var(--wb)) / 2 - 52px))} /* = the size of the window in the middle (same maths as fit() in Opening.jsx) */
-.op-spots{position:absolute;z-index:3;top:calc(50vh - .0667 * var(--hb));transform:translateY(-50%);width:var(--sw);display:grid;gap:clamp(10px,1.8vh,20px);opacity:0;pointer-events:none}
+.op-spots{position:absolute;z-index:3;top:50vh;transform:translateY(-50%);width:var(--sw);display:grid;gap:clamp(10px,1.8vh,20px);opacity:0;pointer-events:none}
 .op-spots-l{left:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}.op-spots-r{right:calc((100vw - var(--wb)) / 2 - var(--sw) - 20px)}
 .op-spot{display:grid;grid-template-rows:auto auto 1fr;gap:4px;text-align:left;padding:0 0 12px;border:1px solid #FF8C1855;border-radius:14px;background:#150c08cc;backdrop-filter:blur(4px);overflow:hidden;cursor:pointer;color:#FFF3DD;transition:transform .25s cubic-bezier(.2,1.2,.4,1),border-color .2s,box-shadow .25s}
 .op-spot:hover,.op-spot:focus-visible{transform:translateY(-5px);border-color:#FF8C18;box-shadow:0 14px 34px #FF7A0044}
