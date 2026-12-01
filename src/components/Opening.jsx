@@ -61,7 +61,9 @@ function CopyChip({ value, Icon, label, kind }) {
 
 export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
-  const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches); // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
+  const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches);
+  const [flat] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches && innerHeight > innerWidth * 0.9); // portrait phones/tablets only: no 3D window (landscape art); landscape touch screens get the same window + flanking cards as the desktop
+  // // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
   const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spW = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
   loadedRef.current = loaded;
   const pickRef = useRef(onPick); pickRef.current = onPick;
@@ -91,11 +93,11 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const re = !!reenter, auto = reenter === 'auto', calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // reenter === 'auto' (the BACK TO INTRO button) flies out by itself · true (scroll up) waits for the wheel
     const S = { T1: re ? 1 : 0, s: re ? 1 : 0, v: 0, dT: re && !auto ? 1 : 0, d: re ? 1 : 0, armed: !re || auto, want: false, hx: 0, hy: 0, dv: 0, lockB: 0, back: 0, lock: 0, tx: 0, ty: 0, mx: 0, my: 0, last: performance.now(), done: false }, G = {};
     let raf, txt = 'SCROLL';
-    const fit = () => { const vw = innerWidth, vh = innerHeight; if (mob) { G.vw = vw; G.vh = vh; G.zEnd = 0; return; } const Wb = Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
+    const fit = () => { const vw = innerWidth, vh = innerHeight; if (flat) { G.vw = vw; G.vh = vh; G.zEnd = 0; return; } const Wb = Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
       Object.assign(win.current.style, { width: Wb + 'px', height: Hb + 'px', left: vw / 2 - Wb * ox + 'px', top: vh / 2 - Hb * oy + 'px', transformOrigin: `${ox * 100}% ${oy * 100}%` }); // the screen area's centre sits at the viewport centre → the dolly is exact
       Object.assign(clip.current.style, { left: IX * 100 + '%', top: IY * 100 + '%', width: IW * 100 + '%', height: IH * 100 + '%' });
-      desk.current.style.setProperty('--ds', (IWp / vw).toFixed(5)); // the real desktop (100vw × 100vh) shrunk to fit the screen area
-      G.vw = vw; G.vh = vh; G.zEnd = PERSPECTIVE * (1 - IWp / vw); }; // at zEnd the screen area is exactly viewport-wide, i.e. the desktop is back at 1:1
+      const ds = Math.max(IWp / vw, (Hb * IH) / vh); desk.current.style.setProperty('--ds', ds.toFixed(5)); // the real desktop (100vw × 100vh) shrunk to COVER the screen area (any aspect ratio, no black bars)
+      G.vw = vw; G.vh = vh; G.zEnd = PERSPECTIVE * (1 - ds); }; // at zEnd the screen area is exactly viewport-wide, i.e. the desktop is back at 1:1
     const add = (dy) => { if (S.done) return; const now = performance.now();
       if (dy > 0) { S.back = 0;
         if (S.T1 === 0) { if (dy > 3) { S.T1 = 1; S.lock = now + 1100; } }                                   // 1st scroll: the window bounces up (the lock swallows trackpad inertia)
@@ -126,17 +128,17 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
       const s = S.s, sc = Math.min(1, Math.max(0, s)), b = Math.min(1, Math.max(0, S.d)), vh = G.vh;
       const x = lerp(G.vw * 0.06, 0, sc), y = (1 - s) * vh * 0.95 + Math.sin(now / 900) * 6 * (1 - b) * sc, z = lerp(-950, 0, sc) + b * G.zEnd;
       const rY = lerp(-14, 0, sc) + S.mx * 4 * (1 - b) * sc, rX = lerp(8, 0, sc) - S.my * 3 * (1 - b) * sc, rZ = -Math.sin(b * Math.PI) * 1.6;
-      if (mob) { // the portfolio's desktop is already glowing dimly behind the spotlight cards (so you can see where you are going), tilts with the phone, then brightens as you dive in
-        win.current.style.opacity = Math.max(smooth(b / 0.8), smooth((s - 0.3) / 0.5) * 0.42).toFixed(3); win.current.style.filter = `brightness(${lerp(0.62, 1, smooth(b)).toFixed(2)})`;
+      if (flat) { // the portfolio's desktop is already glowing dimly behind the spotlight cards (so you can see where you are going), tilts with the phone, then brightens as you dive in
+        win.current.style.opacity = Math.max(smooth(b / 0.8), smooth((s - 0.3) / 0.5) * 0.42).toFixed(3); 
         win.current.style.transform = `translate3d(${(-S.mx * 18 * (1 - b)).toFixed(1)}px,${(-S.my * 12 * (1 - b)).toFixed(1)}px,0) scale(${lerp(1.07, 1, b).toFixed(4)})`; } else {
       win.current.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) rotateZ(${rZ.toFixed(2)}deg)`;
       win.current.style.opacity = smooth(s / 0.4).toFixed(3); }
       const h = 1 - smooth(s / 0.5); if (hero.current) { hero.current.style.opacity = h.toFixed(3); hero.current.style.transform = `translate3d(0,${(-s * vh * 0.5).toFixed(1)}px,0)`; hero.current.style.visibility = h < 0.02 ? 'hidden' : 'visible';
         if (h >= 0.02 && !calm) [...hero.current.children].forEach((n, i) => { const d = [[10, 7], [22, 14], [14, 9], [8, 5], [5, 3]][i] || [6, 4]; // soft parallax: each hero layer drifts against the cursor by a different amount + a slow idle float
           n.style.translate = `${(-S.hx * d[0] + Math.sin(now / 1700 + i * 0.9) * 3).toFixed(2)}px ${(-S.hy * d[1] + Math.cos(now / 2100 + i * 1.3) * 4).toFixed(2)}px`; }); }
-      const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (mob ? 1 - smooth(b / 0.7) : STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
-      { const o = mob ? smooth((s - 0.4) / 0.5) * (1 - smooth(b / 0.5)) : smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
-        (mob ? [[spW, 0]] : [[spL, -1], [spR, 1]]).forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = mob ? `translate(0,${((1 - o) * 36).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
+      const fade = 1 - smooth((b - 0.3) / 0.55); if (bg.current) { bg.current.style.opacity = (flat ? 1 - smooth(b / 0.7) : STARS_STAY_ON_WINDOW ? fade : 1 - smooth(s / 0.5)).toFixed(3); bg.current.style.transform = `translate3d(${(-S.hx * 12).toFixed(1)}px,${(-sc * vh * 0.03 - S.hy * 8).toFixed(1)}px,0)`; }
+      { const o = flat ? smooth((s - 0.4) / 0.5) * (1 - smooth(b / 0.5)) : smooth((s - 0.62) / 0.38) * (1 - smooth(b / 0.12)); // the spotlight cards slide in from the sides once the window has landed, and leave as the dive starts
+        (flat ? [[spW, 0]] : [[spL, -1], [spR, 1]]).forEach(([r, d]) => { if (r.current) { r.current.style.opacity = o.toFixed(3); r.current.style.transform = flat ? `translate(0,${((1 - o) * 36).toFixed(1)}px)` : `translate(${(d * (1 - o) * 40).toFixed(1)}px,-50%)`; r.current.style.pointerEvents = o > 0.6 ? 'auto' : 'none'; } });
       }
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
@@ -149,12 +151,12 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     return () => { cancelAnimationFrame(raf); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
-  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '')}>
+  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (flat ? ' flat' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div></div>
-      {active && !mob && <img className="ow-frame" src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
+      {active && !flat && <img className="ow-frame" src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
     </div>
     {active && step === 'console' && <div className="op-console" role="status"><p>{MSG.slice(0, typed)}<i className="op-caret" /><span className="op-ghost" aria-hidden="true">{MSG.slice(typed)}</span></p></div>}
     {active && step === 'hero' && (<>

@@ -98,8 +98,8 @@
 
 /* ===== Phones & tablets: same story, no 3D window ===== */
 .ow.on{touch-action:none}
-.ow.mob .ow-win,.ow.mob .ow-clip{position:absolute;inset:0}
-.ow.mob .ow-desk{left:0;top:0;width:100%;height:100%;transform:none}
+.ow.flat .ow-win,.ow.flat .ow-clip{position:absolute;inset:0}
+.ow.flat .ow-desk{left:0;top:0;width:100%;height:100%;transform:none}
 .ow.mob .op-hero{padding:0 7vw 12vh;gap:clamp(10px,2vh,18px)}
 .ow.mob .op-name{font-size:clamp(36px,min(15vw,12vh),84px);line-height:1}
 .ow.mob .op-role{font-size:clamp(11px,3.2vw,15px);letter-spacing:.14em;line-height:1.7}
@@ -110,23 +110,23 @@
 .ow.mob .op-tools small{width:100%;text-align:center;margin:0}
 .ow.mob .op-skip{top:max(10px,env(safe-area-inset-top));right:10px;padding:12px;font-size:12px}
 .ow.mob .op-scroll{bottom:max(18px,env(safe-area-inset-bottom));font-size:12px;padding:10px 20px}
-.ow.mob .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;translate:0 -52%}
-.ow.mob .op-spots{position:static;transform:none;width:auto;gap:12px}
-.ow.mob .op-spots-r .op-spothead{visibility:hidden}
-.ow.mob .op-spot-img{height:clamp(70px,13vh,110px)}
-.ow.mob .op-spot b{font-size:16px}
-.ow.mob .op-spot small{font-size:12px;-webkit-line-clamp:3}
-.ow.mob .op-spot{min-height:48px}
-.ow.mob .op-spots{pointer-events:none}
+.ow.flat .op-spotwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:50%;translate:0 -52%}
+.ow.flat .op-spots{position:static;transform:none;width:auto;gap:12px}
+.ow.flat .op-spots-r .op-spothead{visibility:hidden}
+.ow.flat .op-spot-img{height:clamp(70px,13vh,110px)}
+.ow.flat .op-spot b{font-size:16px}
+.ow.flat .op-spot small{font-size:12px;-webkit-line-clamp:3}
+.ow.flat .op-spot{min-height:48px}
+.ow.flat .op-spots{pointer-events:none}
 @media (max-height:520px){
   .ow.mob .op-logo{display:none}
   .ow.mob .op-hero{gap:8px;padding-bottom:9vh}
   .ow.mob .op-contact{flex-direction:row;width:auto}.ow.mob .op-contact a,.ow.mob .op-contact button{min-height:44px}
   .ow.mob .op-tools{padding:5px 12px;border-radius:99px;flex-wrap:nowrap}.ow.mob .op-tools small{display:none}.ow.mob .op-tools img{width:26px;height:26px}
-  .ow.mob .op-spotwrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;translate:0 -50%;top:48%}
-  .ow.mob .op-spots{display:contents}
-  .ow.mob .op-spots-l .op-spothead{grid-column:1/-1}.ow.mob .op-spots-r .op-spothead{display:none}
-  .ow.mob .op-spot-img{height:clamp(70px,27vh,112px)}.ow.mob .op-spot b{font-size:15px}.ow.mob .op-spot small{display:none}
+  .ow.flat .op-spotwrap{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;translate:0 -50%;top:48%}
+  .ow.flat .op-spots{display:contents}
+  .ow.flat .op-spots-l .op-spothead{grid-column:1/-1}.ow.flat .op-spots-r .op-spothead{display:none}
+  .ow.flat .op-spot-img{height:clamp(70px,27vh,112px)}.ow.flat .op-spot b{font-size:15px}.ow.flat .op-spot small{display:none}
 }
 }
 @media (hover:none){.op-tool::after,.op-tool::before{display:none}}
@@ -135,9 +135,17 @@
 .ow.mob .op-name{display:flex;flex-wrap:wrap;justify-content:center}
 .ow.mob .op-name .op-w:not(:last-child) .op-ch.sp{display:none}
 .ow.mob .op-name .op-w{margin:0 .13em}
-.ow.mob .op-spot small{display:-webkit-box}
-@media (max-height:520px){.ow.mob .op-spot small{display:none}}
+.ow.flat .op-spot small{display:-webkit-box}
+@media (max-height:520px){.ow.flat .op-spot small{display:none}}
 
-.ow.mob .op-spots{opacity:1;pointer-events:inherit}
-.ow.mob .op-spotwrap{pointer-events:none}
-.ow.mob .ow-desk .hs-bar{opacity:0}   /* while you are still in the opening, the desktop behind the cards is just atmosphere */
+.ow.flat .op-spots{opacity:1;pointer-events:inherit}
+.ow.flat .op-spotwrap{pointer-events:none}
+.ow.flat.on .ow-desk .hs-bar{opacity:0}   /* while you are still in the opening, the desktop behind the cards is just atmosphere */
+
+.ow.mob .op-scroll i{display:none}
+.ow.mob .op-scroll{padding:10px 20px}
+
+/* smoothness on phones/tablets: no live blur behind moving layers, and the miniature desktop is isolated from the rest of the page while it animates */
+.ow.mob .op-spot{backdrop-filter:none;-webkit-backdrop-filter:none;background:#150c08ee}
+.ow.mob.on .ow-win{will-change:transform,opacity}
+.ow.mob.on .ow-clip{contain:paint}
