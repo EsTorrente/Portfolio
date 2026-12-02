@@ -59,7 +59,7 @@ video.layer{object-fit:cover}
 .closing .deco{opacity:0}
 /* back-right sits BEHIND the window (peeks out on the right edge); front-left sits IN FRONT (bottom-left corner). Tweak size/offset here. */
 .deco-br{z-index:0;right:0;bottom:0;height:auto;width:auto;max-height:100vh;--from:translateX(60px);filter:drop-shadow(0 20px 30px #000a)}
-.deco-fl{z-index:2;left:0;bottom:0;height:auto;width:auto;max-height:75vh;--from:translateX(-60px);animation-delay:.12s;filter:drop-shadow(0 12px 20px #000b)}
+.deco-fl{z-index:2;left:0;bottom:0;height:auto;width:auto;max-height:75vh;scale:var(--k,1);transform-origin:0 100%;--from:translateX(-60px);animation-delay:.12s;filter:drop-shadow(0 12px 20px #000b)}
 .win{z-index:1}
 @keyframes decoIn{from{opacity:0;transform:var(--from)}}
 /* grids */

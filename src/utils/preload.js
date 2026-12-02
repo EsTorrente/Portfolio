@@ -7,8 +7,8 @@ import { PREVIEWS } from '../components/PreviewReel';
 import { FOCUS, parseRoute } from '../data/focusData';
 import { SPOTS } from '../data/spotlightData';
 // Three tiers, so the portfolio can be entered as early as possible:
-//   1) CRITICAL (blocks the dive into the portfolio): logo, section icons, the animated background (+ its UI art) = exactly what you SEE inside the window. Nothing else.
-//   2) PRIORITY (starts the moment tier 1 is done, in this order): the pop-up window art, then the Rigging + Animation preview reels.
+//   1) CRITICAL (blocks the dive into the portfolio): logo, section icons, the animated background (+ its UI art) = what you SEE inside the window, plus the Rigging + Animation preview reels (the backgrounds load first).
+//   2) PRIORITY (starts the moment tier 1 is done, in this order): the spotlight pictures, then the pop-up window art.
 //   3) ON DEMAND: everything else. A section's thumbnails (+ its preview) load when you hover / touch its icon (prefetchSection) or open it; project videos stream when opened.
 //      On a fast desktop connection a quiet idle trickle also warms the other sections, one file at a time.
 // URLs are collected automatically from your data files (portfolioData / siteData) — new entries are picked up with no changes here.
@@ -36,6 +36,7 @@ export async function preloadAll(onProgress) {
   // ---- stage 1: critical ----
   const crit = new Set(STATIC); crit.add(site.logo); (FOC ? FOC.nav : sections.map((s) => s.id)).forEach((id) => crit.add(`/assets/icons/${id}.webp`));
   if (!save) { // focused link: its own preview reel is critical (a missing file is skipped silently). The normal portfolio loads the previews in tier 2.
+    if (!FOC) [PREVIEWS.rigging, PREVIEWS.animation].forEach((p) => p && crit.add(p.src)); // the portfolio is not entered before the Rigging + Animation previews are ready (otherwise the loading panel shows)
     if (FOC) { const k = [R.focus, R.id, ...FOC.nav].find((x) => PREVIEWS[x]); if (k) crit.add(PREVIEWS[k].src); } // focused link: ONLY its own preview (the first match: the focus name, then the section, then the focused navigation)
   }
   Promise.resolve(M.init()).catch(() => {}); // (not awaited: the music player probes its files by itself) song 1 streams by itself through the player's <audio>; the other songs load when the player needs them
