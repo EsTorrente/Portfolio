@@ -13,7 +13,7 @@ import { SfxToggle, FsButton } from './Desktop';
 
 const Ico = ({ id }) => <img src={asset(`/assets/icons/${id}.webp`)} alt="" />;
 // Window grows from the clicked icon (FLIP: icon rect → window rect), overshoots slightly, then reveals content.
-export default function PortfolioWindow({ id, origin, onNav, onClosed, focus }) { // focus = 'rigging' | 'animation' | 'modelling' | 'illustration' | 'projects' (role-focused version) or undefined (the normal portfolio)
+export default function PortfolioWindow({ id, origin, onNav, onClosed, onReel, focus }) { // focus = 'rigging' | 'animation' | 'modelling' | 'illustration' | 'projects' (role-focused version) or undefined (the normal portfolio)
   const list = focus ? FOCUS[focus].nav.map((k) => sections.find((s) => s.id === k)) : sections;
   const [dockOpen, setDockOpen] = useDockOpen(), sec = sections.find((s) => s.id === id), ttl = id === 'opinions' ? 'Others’ opinions' : sec.label, el = useRef(), [filter, setFilter] = useState('ALL'), [shown, setShown] = useState(false), [closing, setClosing] = useState(false), [folded, setFolded] = useState(false), [more, setMore] = useState(false); // folded = the open tab's sub-tabs are collapsed · more = content below → floating ▼ button (focused version)
   const flip = (reverse, done) => { const w = el.current, r = w.getBoundingClientRect(); if (!origin || reducedMotion()) return done();
@@ -46,7 +46,7 @@ export default function PortfolioWindow({ id, origin, onNav, onClosed, focus }) 
         {list.map((s) => (<button key={s.id} className={s.id === id ? 'on' : ''} data-sfx="tick" onClick={() => (s.id === id ? setFilter('ALL') : onNav(s.id))} aria-label={s.label} title={s.label} aria-current={s.id === id ? 'page' : undefined}><Ico id={s.id} /></button>))}
       </nav>
       {!focus && sec.filters && <div className="pills" role="group" aria-label={`${sec.label} categories`}>{sec.filters.map((f) => <button key={f} data-sfx="tick" className={f === filter ? 'on' : ''} onClick={() => setFilter(f)} aria-pressed={f === filter}><SwIcon name={f} />{f}</button>)}</div>}
-      {!focus && <header className="whead"><Ico id={id} /><div><h2>{ttl}</h2>{sec.sub.map((l, i) => <p key={i}>{l}</p>)}</div></header>}
+      {!focus && <header className="whead"><Ico id={id} /><div><div className="whead-t"><h2>{ttl}</h2>{onReel && <button className="reel-btn" data-sfx="tick" onClick={onReel} aria-label="Watch the preview reel again"><span aria-hidden="true">▶</span>Watch reel</button>}</div>{sec.sub.map((l, i) => <p key={i}>{l}</p>)}</div></header>}
       <div className="wmain">
         <nav className="side" aria-label="Sections">
           {list.map((s) => { const here = s.id === id, open = here && shown && !folded; return (<div className="grp" key={s.id}>

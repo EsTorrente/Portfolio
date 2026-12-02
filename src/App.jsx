@@ -92,7 +92,7 @@ export default function App() {
       const s = spot.section; if (s) requestAnimationFrame(() => requestAnimationFrame(() => openSec(s, document.querySelector(`.icon[data-id="${s}"] img`)?.getBoundingClientRect()))); }}>
       <Desktop openId={open} onOpen={openSec} ready={phase !== 'intro' || opening} introDone={phase === 'done'} />
     </Opening>
-    {open && !focus && <PortfolioWindow key="win" id={open} origin={origin} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />}
+    {open && !focus && <PortfolioWindow key="win" id={open} origin={origin} onReel={PREVIEWS[open] ? () => setPreview(open) : undefined} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />}
     {open && focus && phase !== 'intro' && (stage ? <FocusedWindow key="fwin" id={open} focusId={focus} onNav={(id) => openSec(id)} /> : <PortfolioWindow key="win" id={open} focus={focus} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />)}
     {phase !== 'done' && !opening && <Intro out={phase === 'reveal'} loaded={loaded} pct={pct} needClick={needClick && (minTime || gamePlayed)} onEnter={() => setPhase('reveal')} onPlay={() => setGamePlayed(true)} focusRole={focus ? FOCUS[focus].role : null} />}
     {preview && open === preview && <PreviewReel key={preview} id={preview} onClose={() => setPreview(null)} />}

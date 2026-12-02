@@ -13,6 +13,7 @@ import { SPOTS } from '../data/spotlightData';
 //      On a fast desktop connection a quiet idle trickle also warms the other sections, one file at a time.
 // URLs are collected automatically from your data files (portfolioData / siteData) — new entries are picked up with no changes here.
 // Missing files are skipped silently. Anything still loading after TIMEOUT_MS keeps loading in the background.
+const PREVIEW_GATE = 0.8; // ✏️ share of each preview reel that must be downloaded before the portfolio can be entered (the remaining part loads while you look around)
 const TIMEOUT_MS = 60000, BG_DELAY_MS = 300, IMG = /\.(webp|png|jpe?g|gif|avif|svg)(\?|$)/i, VID = /\.(webm|mp4)(\?|$)/i;
 const R = parseRoute(location.hash, sections), FOC = R.focus ? FOCUS[R.focus] : null; // a focused link (#/rigging/focused …) preloads ONLY what that page uses; the normal link preloads the normal portfolio
 const touch = matchMedia('(pointer:coarse)').matches, BG = appleVideo() ? ['/assets/backgrounds/backgroundApple.webm'] : ['/assets/backgrounds/background.webm', '/assets/backgrounds/foreground.webm'];
@@ -28,6 +29,9 @@ function walk(o, out, seen = new Set()) { if (typeof o === 'string') { if ((o.st
 const imgTask = (url, rep) => new Promise((res) => { const i = new Image(); i.onload = i.onerror = () => { rep(1); res(); }; i.src = asset(url); });
 const streamTask = async (url, rep) => { try { const r = await fetch(asset(url)); if (!r.ok || /html/.test(r.headers.get('content-type') || '')) return rep(1);
   const len = +r.headers.get('content-length') || 0, rd = r.body.getReader(); let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (len) rep(Math.min(0.99, got / len)); } } catch {} rep(1); };
+// Like streamTask, but the returned promise resolves as soon as `g` (0..1) of the file has arrived — the rest keeps downloading in the background. Progress is reported as a share of g.
+const streamGate = (url, rep, g) => new Promise((res) => { (async () => { try { const r = await fetch(asset(url)); if (!r.ok || /html/.test(r.headers.get('content-type') || '')) return rep(1);
+  const len = +r.headers.get('content-length') || 0, rd = r.body.getReader(); let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (len) { const f = got / len; rep(Math.min(0.99, f / g)); if (f >= g) res(); } } } catch {} rep(1); res(); })(); });
 const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); })); };
 const calm = async () => { while (document.querySelector('.viewer')) await new Promise((r) => setTimeout(r, 700)); }; // background stage waits while a viewer/pop-up is open
 
@@ -43,7 +47,9 @@ export async function preloadAll(onProgress) {
   const imgs = [...crit].filter((u) => !VID.test(u)), vids = save ? [] : [...crit].filter((u) => VID.test(u) && (!phone || /backgrounds|previews/.test(u))).sort((a, b) => /backgrounds/.test(b) - /backgrounds/.test(a));
   const total = imgs.length + vids.length || 1, frac = new Map(); let t = 0;
   const rep = (u) => (f) => { frac.set(u, f); const n = performance.now(); if (n - t > 90 || f === 1) { t = n; onProgress?.([...frac.values()].reduce((a, b) => a + b, 0) / total); } };
-  const run = Promise.all([pool(imgs, 10, (u) => imgTask(u, rep(u))), pool(vids, 3, (u) => streamTask(u, rep(u)))]);
+  const pv = vids.filter((u) => /previews/.test(u)), bgv = vids.filter((u) => !/previews/.test(u)); // the preview reels start right after the pictures + icons are in; you may enter once each has reached PREVIEW_GATE (the rest streams on in the background)
+  const imgP = pool(imgs, 10, (u) => imgTask(u, rep(u))), bgP = pool(bgv, 2, (u) => streamTask(u, rep(u))), pvP = imgP.then(() => pool(pv, 2, (u) => streamGate(u, rep(u), PREVIEW_GATE)));
+  const run = Promise.all([imgP, bgP, pvP]);
   await Promise.race([run, new Promise((r) => setTimeout(r, TIMEOUT_MS))]); onProgress?.(1);
   // ---- tier 2: priority files (right after tier 1, while the visitor looks at the window) ----
   setTimeout(async () => {

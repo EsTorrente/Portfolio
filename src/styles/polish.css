@@ -82,3 +82,9 @@ html.compact.portrait:not(.tablet) .icons{top:42.5%}
 
 /* phone landscape: icons centred between the header and the game buttons */
 html.compact:not(.portrait):not(.tablet) .icons{top:49%}
+
+/* "Watch reel" button next to the big section name (Rigging + Animation) */
+.whead-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px max(14px,1.6cqw)}
+.reel-btn{display:inline-flex;align-items:center;gap:.55em;padding:.55em 1.1em;border-radius:99px;border:1.5px solid #FF8C18;background:#FF8C1822;color:#FFD36A;font:700 max(11px,1cqw)/1 var(--mono);letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}
+.reel-btn span{font-size:.8em}.reel-btn:hover,.reel-btn:focus-visible{background:#FF8C18;color:#1b100b;transform:translateY(-1px)}
+html.compact .reel-btn{min-height:36px;font-size:12px}
