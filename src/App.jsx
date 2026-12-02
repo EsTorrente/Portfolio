@@ -6,7 +6,7 @@ import { site } from './data/siteData';
 import { asset, reducedMotion } from './utils/assets';
 import MusicDock from './components/MusicDock';
 import { initSfx, play } from './utils/sfx';
-import { preloadAll } from './utils/preload';
+import { preloadAll, prefetchSection } from './utils/preload';
 import Intro from './components/Intro';
 import Opening from './components/Opening';
 import RotateHint from './components/RotateHint';
@@ -69,7 +69,7 @@ export default function App() {
     addEventListener('wheel', w, { passive: true }); return () => removeEventListener('wheel', w); }, [opening, phase, open, focus, boot]);
   const [preview, setPreview] = useState(null); // first time a section (rigging / animation / projects) is opened → short reel popup (components/PreviewReel.jsx)
   useEffect(() => { if (!open || !PREVIEWS[open] || spot.section === open || boot || phase !== 'done' || seenPreview(open)) return; const t = setTimeout(() => setPreview(open), 500); return () => clearTimeout(t); }, [open, boot, phase]);
-  useEffect(() => { if (!open) setPreview(null); }, [open]);
+  useEffect(() => { if (!open) setPreview(null); else prefetchSection(open, 6); }, [open]); // a section that is opened (also by a link / spotlight) loads its pictures at once
   const compact = useLayoutClass(), [wide, setWide] = useState(false); // wide = iPad-sized landscape tablet → gets the desktop layout
   useEffect(() => { const f = () => requestAnimationFrame(() => setWide(document.documentElement.classList.contains('wideabout'))); f(); addEventListener('resize', f); addEventListener('orientationchange', f); return () => { removeEventListener('resize', f); removeEventListener('orientationchange', f); }; }, [compact]);
   const stage = !!focus && (!compact || wide); // focused desktop layout (FocusedWindow) vs. the compact window (phones / portrait tablets)
@@ -88,7 +88,7 @@ export default function App() {
   const openSec = useCallback((id, rect) => { if (rect) play('open'), setOrigin(rect); location.hash = routeHash(focus, id); }, [focus]);
   const closed = useCallback(() => { setSpot(null); history.pushState('', document.title, location.pathname + location.search); setOpen(null); setOrigin(null); }, []);
   return (<>
-    <Opening active={opening} reenter={reenter} loaded={loaded} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
+    <Opening active={opening} reenter={reenter} loaded={loaded} pct={pct} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
       const s = spot.section; if (s) requestAnimationFrame(() => requestAnimationFrame(() => openSec(s, document.querySelector(`.icon[data-id="${s}"] img`)?.getBoundingClientRect()))); }}>
       <Desktop openId={open} onOpen={openSec} ready={phase !== 'intro' || opening} introDone={phase === 'done'} />
     </Opening>

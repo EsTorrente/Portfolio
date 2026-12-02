@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { sections } from '../data/navigationData';
 import { site } from '../data/siteData';
 import { asset } from '../utils/assets';
+import { prefetchSection } from '../utils/preload';
 import ParallaxBackground from './ParallaxBackground';
 import Hotspots from './Hotspots';
 import { isMuted, setMuted, onMuteChange, play } from '../utils/sfx';
@@ -35,7 +36,7 @@ export default function Desktop({ openId, onOpen, ready, introDone }) {
     <header className="topbar"><img src={asset('/assets/intro/color-logo.webp')} alt="" /><span className="mar-logo">{site.name}</span><span className="clock"><ContactButton /><DockButton /><FsButton /><SfxToggle /><Clock /></span></header>
     <nav className="icons" aria-label="Portfolio sections">
       {sections.map((s, i) => (<button key={s.id} className={'icon' + (openId === s.id ? ' active' : '') + (hover === s.id ? ' hov' : '')} data-id={s.id}
-        style={{ '--i': i, '--cx': (i % 4) - 1.5, '--r': ((i * 37) % 5) - 2 + 'deg' }} onMouseEnter={() => setHover(s.id)} onMouseLeave={() => setHover(null)}
+        style={{ '--i': i, '--cx': (i % 4) - 1.5, '--r': ((i * 37) % 5) - 2 + 'deg' }} onMouseEnter={() => { setHover(s.id); prefetchSection(s.id); }} onMouseLeave={() => setHover(null)} onFocus={() => prefetchSection(s.id)} onTouchStart={() => prefetchSection(s.id)}
         onClick={(e) => onOpen(s.id, e.currentTarget.querySelector('img').getBoundingClientRect())} aria-label={`Open ${s.label}`}>
         <img src={asset(`/assets/icons/${s.id}.webp`)} alt="" draggable="false" /><span>{s.label}</span></button>))}
     </nav>

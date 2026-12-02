@@ -5,6 +5,7 @@ import { asset } from '../utils/assets';
 import Media from './Media';
 import { SPOTS } from '../data/spotlightData';
 import { play } from '../utils/sfx';
+import { Snake } from './Intro';
 import '../styles/opening.css';
 
 // DESKTOP OPENING:  black console line → white flash → personal intro over the star field → scroll = a camera glides to a floating window that shows the REAL desktop,
@@ -12,7 +13,7 @@ import '../styles/opening.css';
 // The real <Desktop> is always rendered inside .ow-desk (never copied); when the opening ends the wrappers simply turn into `display: contents`, so nothing remounts.
 // ✏️ To replace the stars with a fullscreen showreel later: in the JSX below swap <StarField … /> (inside .op-bg) for <video className="op-reel" src=… autoPlay muted loop playsInline />.
 const MSG = "> Got an issue to fix or a vision to fulfil? I've got just what you need.";
-const ART = 2515 / 1583, IX = 0.0779, IY = 0.2274, IW = 0.862, IH = 0.6785; // WindowBeginning.webp: aspect ratio + the transparent screen area (fractions of the image)
+const ART = 2515 / 1583, IX = 0.0525, IY = 0.18, IW = 0.8895, IH = 0.7277; // WindowBeginning.webp: aspect ratio + the transparent screen area (fractions of the image)
 const STARS_STAY_ON_WINDOW = false; // false: the star field fades away together with the hero text on the first scroll · true: it stays behind the window until you dive in
 const PERSPECTIVE = 1400; // px, must match .ow in opening.css
 const smooth = (t) => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
@@ -59,13 +60,13 @@ function CopyChip({ value, Icon, label, kind }) {
   </>);
 }
 
-export default function Opening({ active, reenter, loaded, onDone, onPick, children }) {
+export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPick, children }) {
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
   const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches);
   const isPt = () => !matchMedia('(pointer:fine) and (min-width:761px)').matches && innerHeight > innerWidth * 0.9; // portrait phones/tablets: window near the top, spotlight cards underneath // portrait phones/tablets only: no 3D window (landscape art); landscape touch screens get the same window + flanking cards as the desktop
   // // phones & tablets: no 3D window (it is landscape art); the desktop fades/zooms in instead
   const win = useRef(), clip = useRef(), desk = useRef(), hero = useRef(), bg = useRef(), hint = useRef(), back = useRef(), spW = useRef(), frm = useRef(), spL = useRef(), spR = useRef(), art = useRef(), loadedRef = useRef(loaded), ctl = useRef({});
-  loadedRef.current = loaded;
+  loadedRef.current = loaded; const pctRef = useRef(pct); pctRef.current = pct; const [wait, setWait] = useState(false); // wait = the visitor already scrolled in but the desktop is still loading → loading panel + snake in the window
   const pickRef = useRef(onPick); pickRef.current = onPick;
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
     if (!active) return; const f = new FontFace('Zaslia', `url(${asset('/assets/fonts/zaslia_regular.otf')})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); }, [active]);
@@ -92,7 +93,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     if (!active || step !== 'hero') return;
     const re = !!reenter, auto = reenter === 'auto', calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // reenter === 'auto' (the BACK TO INTRO button) flies out by itself · true (scroll up) waits for the wheel
     const S = { T1: re ? 1 : 0, s: re ? 1 : 0, v: 0, dT: re && !auto ? 1 : 0, d: re ? 1 : 0, armed: !re || auto, want: false, hx: 0, hy: 0, dv: 0, lockB: 0, back: 0, lock: 0, tx: 0, ty: 0, mx: 0, my: 0, last: performance.now(), done: false }, G = {};
-    let raf, txt = 'SCROLL';
+    let raf, txt = 'SCROLL', waitS = false;
     const fit = () => { const vw = innerWidth, vh = innerHeight, pt = (G.pt = isPt()); win.current.parentNode.classList.toggle('pt', pt); const Wb = pt ? Math.min(vw * 0.94, vh * 0.4 * ART) : Math.min(vh * 0.66 * ART, vw * 0.6), Hb = Wb / ART, ox = IX + IW / 2, oy = IY + IH / 2, IWp = Wb * IW;
       Object.assign(win.current.style, { width: Wb + 'px', height: Hb + 'px', left: vw / 2 - Wb * ox + 'px', top: vh / 2 - Hb * oy + 'px', transformOrigin: `${ox * 100}% ${oy * 100}%` }); // the screen area's centre sits at the viewport centre → the dolly is exact
       Object.assign(clip.current.style, { left: IX * 100 + '%', top: IY * 100 + '%', width: IW * 100 + '%', height: IH * 100 + '%' });
@@ -101,13 +102,13 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const add = (dy) => { if (S.done) return; const now = performance.now();
       if (dy > 0) { S.back = 0;
         if (S.T1 === 0) { if (dy > 3) { S.T1 = 1; S.lock = now + 1100; } }                                   // 1st scroll: the window bounces up (the lock swallows trackpad inertia)
-        else if (dy > 3 && now > S.lock && S.dT < 1 && !S.want) { if (loadedRef.current) S.dT = 1; else { S.dT = 0.12; S.want = true; } } // 2nd scroll: ONE continuous dive into the desktop (the scroll is only the trigger)
+        else if (dy > 3 && now > S.lock && S.dT < 1 && !S.want) { if (loadedRef.current) S.dT = 1; else S.want = true; } // 2nd scroll: ONE continuous dive into the desktop (the scroll is only the trigger)
       } else if (dy < -3) {
-        if (S.dT > 0) { S.want = false; S.dT = 0; S.lockB = now + 900; pickRef.current?.(null); } // (scrolling back up also cancels a spotlight click)                                     // scroll up (even in the middle of the dive): glide back out of the window
+        if (S.dT > 0 || S.want) { S.want = false; S.dT = 0; S.lockB = now + 900; pickRef.current?.(null); } // (scrolling back up also cancels a spotlight click)                                     // scroll up (even in the middle of the dive): glide back out of the window
         else if (S.T1 === 1 && now > S.lock && now > S.lockB && S.d < 0.03) { S.back -= dy; if (S.back > 140) { S.T1 = 0; S.lock = now + 1100; S.back = 0; } } // …and one more scroll up: back to the hero
       } };
     const wheel = (e) => add(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY);
-    const key = (e) => { const k = e.key; if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.target.closest?.('a,button,[tabindex]'))) { e.preventDefault(); add(220); } else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); add(-220); } else if (k === 'End') ctl.current.skip(); else if (k === 'Home') { S.T1 = 0; S.dT = 0; } };
+    const key = (e) => { if (S.want && !loadedRef.current) return; /* the snake uses the arrow keys while it loads */ const k = e.key; if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.target.closest?.('a,button,[tabindex]'))) { e.preventDefault(); add(220); } else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); add(-220); } else if (k === 'End') ctl.current.skip(); else if (k === 'Home') { S.T1 = 0; S.dT = 0; } };
     let ty0 = 0; const ts = (e) => { ty0 = e.touches[0].clientY; }, tm = (e) => { const y = e.touches[0].clientY; add((ty0 - y) * 2.2); ty0 = y; };
     const pm = (e) => { S.tx = (e.clientX / innerWidth) * 2 - 1; S.ty = (e.clientY / innerHeight) * 2 - 1; };
     // phone tilt (gyroscope) drives the same soft parallax the mouse does on desktop; iOS asks for permission on the first tap
@@ -118,7 +119,7 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
     const startGyro = () => { if (gyOn || typeof DeviceOrientationEvent === 'undefined') return; const go = () => { gyOn = true; addEventListener('deviceorientation', gy); };
       if (DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then((r) => r === 'granted' && go()).catch(() => {}); else go(); };
     const on = (m) => { if (mob) m('touchend', startGyro, { passive: true }); m('wheel', wheel, { passive: true }); m('keydown', key); m('touchstart', ts, { passive: true }); m('touchmove', tm, { passive: true }); if (!mob) m('pointermove', pm, { passive: true }); m('resize', fit); };
-    ctl.current.skip = () => { S.T1 = 1; S.lock = 0; if (loadedRef.current) S.dT = 1; else { S.dT = 0.3; S.want = true; } }; ctl.current.next = () => add(400); ctl.current.back = () => add(-220);
+    ctl.current.skip = () => { S.T1 = 1; S.lock = 0; if (loadedRef.current) S.dT = 1; else S.want = true; }; ctl.current.next = () => add(400); ctl.current.back = () => add(-220);
     const render = (now, dt) => {
       const f = Math.min(3, dt / 16.7);
       S.v += (S.T1 - S.s) * 0.012 * f; S.v *= Math.pow(0.85, f); S.s += S.v * f;                // soft spring (~0.9 s, tiny overshoot). Lower 0.012 = slower · lower 0.85 = bouncier
@@ -142,19 +143,23 @@ export default function Opening({ active, reenter, loaded, onDone, onPick, child
       if (art.current) { art.current.style.opacity = (smooth((s - 0.05) / 0.6) * fade).toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${(-S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG fades in behind the window as the hero leaves // stars stay behind the window; they only fade while you dive in
       if (hint.current) { const o = (s < 0.5 ? 1 - smooth(s / 0.12) : smooth((s - 0.8) / 0.2)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
         if (back.current) { const o2 = smooth((s - 0.85) / 0.15) * (1 - smooth(S.d / 0.08)); back.current.style.opacity = o2.toFixed(3); back.current.style.pointerEvents = o2 > 0.5 ? 'auto' : 'none'; }
-        const t = S.want && !loadedRef.current ? 'LOADING THE DESKTOP…' : S.T1 === 1 ? (mob ? 'SWIPE UP TO ENTER' : 'SCROLL TO ENTER') : (mob ? 'SWIPE UP' : 'SCROLL'); if (t !== txt) { txt = t; setHintTxt(t); } }
+        const w = S.want && !loadedRef.current; if (w !== waitS) { waitS = w; setWait(w); } const ld = !loadedRef.current ? `LOADING ${Math.round(pctRef.current * 100)}% · ` : '';
+        const t = w ? `LOADING ${Math.round(pctRef.current * 100)}%` : S.T1 === 1 ? ld + (mob ? 'SWIPE UP TO ENTER' : 'SCROLL TO ENTER') : (mob ? 'SWIPE UP' : 'SCROLL'); if (t !== txt) { txt = t; setHintTxt(t); } }
       if (S.dT >= 1 && S.d >= 0.995 && S.armed && !S.done) { S.done = true; cancelAnimationFrame(raf); ['.ow-win', '.ow-clip', '.ow-desk'].forEach((q) => { const n = document.querySelector(q); if (n) n.style.cssText = ''; }); onDone(); } };
     const tick = (now) => { const dt = Math.min(64, now - S.last); S.last = now; render(now, dt); if (!S.done) raf = requestAnimationFrame(tick); };
     on(addEventListener); if (mob && typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) startGyro(); fit(); render(performance.now(), 16.7); // first frame is drawn before the browser paints (no flash when re-entering from the desktop)
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); on(removeEventListener); removeEventListener('deviceorientation', gy); };
+    return () => { cancelAnimationFrame(raf); setWait(false); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
-      <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div></div>
+      <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div>
+        {active && wait && <div className="op-wait" role="status" onTouchMove={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
+          <div className="op-wait-txt"><b>Loading the desktop</b><span className="op-wait-n">{Math.round(pct * 100)}%</span><i className="op-wait-bar"><u style={{ transform: `scaleX(${Math.max(0.03, pct)})` }} /></i><small>Play a round of snake. You will go in by yourself as soon as it is ready.</small></div>
+          <Snake /></div>}</div>
       {active && <img className="ow-frame" ref={frm} src={asset('/assets/ui/WindowBeginning.webp')} alt="" draggable="false" />}
     </div>
     {active && step === 'console' && <div className="op-console" role="status"><p>{MSG.slice(0, typed)}<i className="op-caret" /><span className="op-ghost" aria-hidden="true">{MSG.slice(typed)}</span></p></div>}

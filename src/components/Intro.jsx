@@ -9,7 +9,7 @@ const N = 15, C = 20; // board is N×N cells
 const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
 
 // Tiny snake for the loading screen: arrow keys / WASD, swipe on the board, or the on-screen pad on touch devices. Walls wrap around; only biting yourself ends the game.
-function Snake({ onPlay }) {
+export function Snake({ onPlay }) {
   const cv = useRef(), api = useRef({}), [score, setScore] = useState(0), [best, setBest] = useState(0), [state, setState] = useState('ready');
   useEffect(() => {
     const el = cv.current, x = el.getContext('2d'); el.width = el.height = N * C;
