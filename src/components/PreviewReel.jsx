@@ -48,7 +48,7 @@ export default function PreviewReel({ id, onClose }) {
             onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)}
             onLoadedMetadata={(e) => setDur(e.target.duration)} onTimeUpdate={(e) => setT(e.target.currentTime)}
             onEnded={() => { setPlaying(false); setEnded(true); sfx('ready'); }} onError={onClose} />
-          {!playing && <button className="pr-big" onClick={toggle} aria-label={ended ? 'Replay' : 'Play'}>{ended ? <svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7M5 4v5.5h5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg> : <svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>}</button>}
+          {!playing && <button className="pr-big" onClick={toggle} aria-label={ended ? 'Replay' : 'Play'}>{ended ? <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 3.5v5h5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg> : <svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>}</button>}
           <div className="pr-ctl">
             <button onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>}</button>
             <span className="pr-time">{fmt(t)} / {fmt(dur)}</span>
