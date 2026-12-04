@@ -90,3 +90,14 @@ html.compact:not(.portrait):not(.tablet) .icons{top:49%}
 html.compact .reel-btn{min-height:36px;font-size:12px}
 
 .whead>div{flex:1;min-width:0}.whead-t{justify-content:space-between;flex-wrap:nowrap}.whead-t h2{min-width:0}
+
+/* ===== phones: tighter section header ===== */
+html.compact:not(.tablet) .win:not(.focus) .wtab{display:none}                       /* the little yellow name at the top: gone (the big title says it) */
+html.compact:not(.tablet) .win:not(.focus) .whead p{display:none}                    /* no tagline: more room for the work */
+html.compact:not(.tablet) .win:not(.focus) .whead img{display:block;width:40px;height:auto;flex:0 0 auto}  /* its icon moves next to the title */
+html.compact:not(.tablet) .win:not(.focus) .whead{gap:12px;align-items:center}
+html.compact:not(.tablet) .win:not(.focus) .whead-t{justify-content:flex-start;flex-wrap:wrap;gap:6px 14px}  /* Watch reel sits right beside the title */
+html.compact:not(.tablet) .win:not(.focus) .reel-btn{min-height:32px;padding:.45em .95em;font-size:12px}
+html.compact:not(.tablet) .win:not(.focus) .whead{max-height:140px;overflow:hidden;transition:max-height .28s ease,padding .28s ease,opacity .2s ease,margin .28s ease}
+html.compact:not(.tablet) .win.scrolled:not(.focus) .whead{max-height:0;padding-top:0;padding-bottom:0;margin:0;opacity:0;pointer-events:none}   /* scrolling down folds the title strip away */
+@media (prefers-reduced-motion:reduce){html.compact:not(.tablet) .win:not(.focus) .whead{transition:none}}

@@ -27,6 +27,9 @@ export default function PortfolioWindow({ id, origin, onNav, onClosed, onReel, f
   useEffect(() => { setFilter('ALL'); setFolded(false); }, [id]);
   useEffect(() => { const r = el.current?.querySelector('.rail'), b = r?.querySelector('button.on'); if (r && b) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }, [id, shown]); // phone bottom bar: keep the current section centred
   useEffect(() => { toTop(); const r = requestAnimationFrame(toTop); return () => cancelAnimationFrame(r); }, [id, filter]); // new section OR new category → back to the top
+  const [scrolled, setScrolled] = useState(false); // phones: once you scroll down the list, the title strip folds away to give the cards the room
+  useEffect(() => { setScrolled(false); }, [id, filter]);
+  useEffect(() => { const b = !focus && el.current?.querySelector('.wbody'); if (!b) return; const on = (e) => { const t = e.target; if (!(t instanceof Element) || t.scrollHeight <= t.clientHeight + 4 || !t.closest('.wmain,.content')) return; const y = t.scrollTop; if (y > 60) setScrolled(true); else if (y < 8) setScrolled(false); }; b.addEventListener('scroll', on, { capture: true, passive: true }); return () => b.removeEventListener('scroll', on, true); }, [focus]);
   const close = () => { if (closing || focus) return; play('close'); setClosing(true); setShown(false); flip(true, onClosed); };
   useEffect(() => { const k = (e) => e.key === 'Escape' && close(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   useEffect(() => { el.current.querySelector(focus ? '.wsnd' : '.wclose').focus({ preventScroll: true }); }, []);
@@ -36,7 +39,7 @@ export default function PortfolioWindow({ id, origin, onNav, onClosed, onReel, f
   const ptr = (e) => { const w = el.current; if (!w) return; const r = w.getBoundingClientRect(); w.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); w.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
   return (<div className={'wrap' + (closing ? ' closing' : '')}>
     <img className="deco deco-br" src={asset('/assets/ui/back-right.webp')} alt="" draggable="false" />
-    <div className={'win' + (shown ? ' shown' : '') + (focus ? ' focus' : '')} ref={el} role="dialog" aria-modal="true" aria-label={sec.title} onPointerMove={ptr}
+    <div className={'win' + (shown ? ' shown' : '') + (focus ? ' focus' : '') + (scrolled ? ' scrolled' : '')} ref={el} role="dialog" aria-modal="true" aria-label={sec.title} onPointerMove={ptr}
     style={{ backgroundImage: `url(${asset('/assets/ui/main-window.webp')})` }}>
     <div className="wtab"><Ico id={id} /><b>{sec.label}</b></div>
     <div className="wctl">{!focus && <button aria-label="Minimise (closes)" onClick={close}>–</button>}{!focus && <button aria-label="Maximise" tabIndex={-1}>▢</button>}<button className="wsnd dock-btn" data-sfx="tick" aria-label={dockOpen ? 'Hide music player' : 'Music and volume'} aria-expanded={dockOpen} onClick={() => setDockOpen((o) => !o)}>{dockOpen ? '✕' : '♪'}</button>{focus && <><SfxToggle /><FsButton /></>}{!focus && <button className="wclose" aria-label="Close window and return to desktop" onClick={close}>✕</button>}<ContactButton className="wctl-contact" /></div>
