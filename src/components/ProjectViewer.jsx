@@ -16,7 +16,7 @@ function Slate({ n, title }) { // shown when a video file doesn't exist yet
 
 // What the left side can show, in priority order: a YouTube embed, a list of videos, or an image gallery.
 const mediaOf = (it) => it.youtube ? [{ kind: 'yt', title: it.title, id: it.youtube }]
-  : it.videos?.length ? it.videos.map((v) => (v.youtube ? { kind: 'yt', title: v.title, id: v.youtube } : { kind: 'video', ...v })) // a project can mix your own videos with YouTube ones
+  : it.videos?.length ? it.videos.map((v) => (v.youtube ? { kind: 'yt', title: v.title, id: v.youtube, start: v.start } : { kind: 'video', ...v })) // a project can mix your own videos with YouTube ones
   : it.images?.length > 1 ? it.images.map((src, i) => ({ kind: 'image', title: it.imageTitles?.[i] || `Image ${String(i + 1).padStart(2, '0')}`, src }))
   : [{ kind: 'image', title: it.title, src: it.images?.[0] || it.image, fallback: it.fallback }];
 
@@ -32,7 +32,7 @@ function YT({ item, m }) {
     addEventListener('message', onMsg); f.addEventListener('load', hello); const t = [300, 1200, 3000].map((ms) => setTimeout(hello, ms));
     return () => { removeEventListener('message', onMsg); f.removeEventListener('load', hello); t.forEach(clearTimeout); release(tok.current); }; // closing the pop-up / switching video brings the music back
   }, []);
-  return <iframe ref={ref} className="pv-video" src={`https://www.youtube-nocookie.com/embed/${m.id}?rel=0&enablejsapi=1`} title={`${item.title} on YouTube`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
+  return <iframe ref={ref} className="pv-video" src={`https://www.youtube-nocookie.com/embed/${m.id}?rel=0&enablejsapi=1${m.start ? `&start=${m.start}` : ''}`} title={`${item.title} on YouTube`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
 }
 
 function Player({ item, media, cur: want }) {
@@ -67,7 +67,7 @@ function Blocks({ blocks }) {
     {b.h && <h4>{b.h}</h4>}
     {b.p && [].concat(b.p).map((t, i) => <p key={i}>{fmt(t)}</p>)}
     {b.ul && <ul>{b.ul.map((x) => <li key={x}>{fmt(x)}</li>)}</ul>}
-    {b.after && <p>{fmt(b.after)}</p>}
+    {b.after && [].concat(b.after).map((t, i) => <p key={i}>{fmt(t)}</p>)}
     {b.rgb && <div className="pv-rgb">{b.rgb.map(([c, l, col]) => <span key={c}><i style={{ background: col }} />{c} <b>→</b> {l}</span>)}</div>}
     {b.after2 && <p>{fmt(b.after2)}</p>}
   </section>));
