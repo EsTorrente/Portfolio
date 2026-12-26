@@ -154,7 +154,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
 
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
-    {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} /></div>}
+    {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} />
+      <video className="op-reel" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset("/assets/intro/hero.webm")} type="video/webm" /><source src={asset("/assets/intro/hero.mp4")} type="video/mp4" /></video></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div>
         {active && wait && <div className="op-wait" role="status" onTouchMove={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>

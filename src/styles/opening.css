@@ -114,7 +114,6 @@
   .ow.mob .op-contact{flex-direction:row;width:auto}.ow.mob .op-contact a,.ow.mob .op-contact button{min-height:44px}
   .ow.mob .op-tools{padding:5px 12px;border-radius:99px;flex-wrap:nowrap}.ow.mob .op-tools small{display:none}.ow.mob .op-tools img{width:26px;height:26px}
 }
-}
 @media (hover:none){.op-tool::after,.op-tool::before{display:none}}
 
 .op-w{display:inline-block;white-space:nowrap}
@@ -159,3 +158,7 @@ html body .ow.on .op-wait .snake{display:block}
 html body .ow.on .op-wait .snake-board{width:min(78cqh,34cqw)!important}
 html body .ow.pt.on .op-wait .snake-board{width:min(60cqh,60cqw)!important}
 html body .op-wait .dpad,html body .op-wait .snake-score{display:none!important}
+
+/* hero background video (public/assets/intro/hero.webm / hero.mp4): fades in over the stars once it can play, darkened a little so the name stays readable */
+.op-bg .op-reel{opacity:0;transition:opacity 1.2s ease}.op-bg .op-reel.on{opacity:1}
+.op-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 0%,#0006 70%,#000a 100%);pointer-events:none}
