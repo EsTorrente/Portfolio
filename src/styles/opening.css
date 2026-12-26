@@ -26,10 +26,10 @@
 .op-name{font:400 clamp(58px,8.8vw,150px)/.95 'Zaslia','Archivo Black',Georgia,serif;letter-spacing:.07em;color:#FFF3DD;text-shadow:0 0 28px #FF7A0055,0 0 70px #FF7A0033;margin:0}
 .op-role{font:500 clamp(12px,1.25vw,19px)/1.5 var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#FFD36A;margin:0}.op-role span{color:#FF8C18;margin:0 .5em}
 .op-contact{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1.2vh,14px)}
-.op-contact a,.op-contact button{cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid #FF8C1899;border-radius:99px;background:#FF7A0014;color:#FFF3DD;font:600 clamp(11px,.95vw,14px) var(--mono,monospace);letter-spacing:.06em;text-decoration:none;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.op-contact a,.op-contact button{cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid #FF8C1899;border-radius:99px;background:#2a1608;color:#FFF3DD;font:600 clamp(11px,.95vw,14px) var(--mono,monospace);letter-spacing:.06em;text-decoration:none;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
 .op-contact svg{width:18px;height:18px;fill:currentColor;flex:none}
 .op-contact a:hover,.op-contact a:focus-visible,.op-contact button:hover,.op-contact button:focus-visible{background:#FF8C18;color:#120B08;transform:translateY(-2px);box-shadow:0 8px 24px #FF7A0055}
-.op-tools{display:flex;align-items:center;gap:clamp(8px,.9vw,14px);margin-top:clamp(2px,.8vh,10px);padding:10px 20px;border:1px solid #FF8C1844;border-radius:99px;background:#ffffff08;backdrop-filter:blur(4px)}
+.op-tools{display:flex;align-items:center;gap:clamp(8px,.9vw,14px);margin-top:clamp(2px,.8vh,10px);padding:10px 20px;border:1px solid #FF8C1844;border-radius:99px;background:#1c0f07;backdrop-filter:none}
 .op-tools small{font:600 10px var(--mono,monospace);letter-spacing:.26em;color:#FFD36A;opacity:.85;margin-right:4px}
 .op-tools img{width:clamp(24px,2.3vw,34px);height:clamp(24px,2.3vw,34px);object-fit:contain;filter:drop-shadow(0 2px 6px #0008);transition:transform .2s}.op-tool:hover img,.op-tool:focus-visible img{transform:translateY(-3px) scale(1.12)}
 /* scroll indicator + skip */
@@ -162,3 +162,9 @@ html body .op-wait .dpad,html body .op-wait .snake-score{display:none!important}
 /* hero background video (public/assets/intro/hero.webm / hero.mp4): fades in over the stars once it can play, darkened a little so the name stays readable */
 .op-bg .op-reel{opacity:0;transition:opacity 1.2s ease}.op-bg .op-reel.on{opacity:1}
 .op-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 0%,#0006 70%,#000a 100%);pointer-events:none}
+
+/* legibility over the hero video: a dark pool behind the name + contact, and solid pills */
+.op-bg::after{background:radial-gradient(ellipse 62% 52% at 50% 50%,#000000cc 0%,#000000a6 45%,#0000 100%),radial-gradient(ellipse at 50% 45%,#0000 0%,#0006 70%,#000a 100%)}
+.op-name,.op-role{text-shadow:0 2px 18px #000c,0 0 4px #0008}
+.op-contact a:hover,.op-contact a:focus-visible,.op-contact button:hover,.op-contact button:focus-visible{background:#FF8C18}
+.ow.mob .op-tools{background:#1c0f07}

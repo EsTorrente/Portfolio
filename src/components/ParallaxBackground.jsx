@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { asset, reducedMotion, isMobile, appleVideo } from '../utils/assets';
-import ParticleField from './ParticleField';
 import StarField from './StarField';
 // phones/tablets: the heavy particle simulation is swapped for the same light star field as the opening (smooth on any phone)
-const Particles = ({ dim }) => (isMobile() ? <StarField count={20} size={0.8} alpha={0.7} shooting={false} /> : <ParticleField dim={dim} />);
+const Particles = () => <StarField count={isMobile() ? 20 : 30} size={0.8} alpha={0.7} shooting={false} />; // the simple star particles everywhere (the Kuramoto <ParticleField dim={dim} /> is kept in ParticleField.jsx if you ever want it back)
 
 // Layer order (back → front):  Background.webm  →  particles  →  Foreground.webm (alpha)
 // All three drift slightly against the mouse, the nearer the layer the more it moves.
