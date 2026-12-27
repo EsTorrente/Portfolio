@@ -26,6 +26,12 @@ function useRow(key) {
 const Row = ({ st, go, children }) => (<div className={'rowwrap' + (st.r ? ' more-r' : '') + (st.l ? ' more-l' : '')}>{children}
   {st.l && <button className="car-btn prev" data-sfx="tick" aria-label="Scroll back" onClick={() => go(-1)}>‹</button>}
   {st.r && <button className="car-btn next" data-sfx="tick" aria-label="More projects: scroll right" onClick={() => go(1)}>›</button>}</div>);
+function Clip({ src, poster, alt, ...m }) { // short looping preview on a card: starts when the card scrolls near, falls back to the still image if the clip is missing
+  const box = useRef(), [vis, setVis] = useState(false), [bad, setBad] = useState(false);
+  useEffect(() => { const el = box.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVis(true); o.disconnect(); } }, { rootMargin: '200px' }); o.observe(el); return () => o.disconnect(); }, []);
+  if (bad) return <Media src={poster} alt={alt} label={alt} ratio={1.6} {...m} />;
+  return <span ref={box} className="clip">{vis && <video className="vthumb" src={asset(src)} autoPlay loop muted playsInline preload="auto" aria-label={alt} onError={() => setBad(true)} />}</span>;
+}
 function Grid({ items, cls = '' }) { // cards used by rigging / animation / modelling / projects
   const [v, setV] = useState(null), gkey = items.map((i) => i.id).join(), [row, st, go] = useRow(gkey);
   const rich = (it) => !!(it.details || it.videos?.length || it.youtube || it.images?.length); // cards with a write-up open the project pop-up
@@ -34,7 +40,7 @@ function Grid({ items, cls = '' }) { // cards used by rigging / animation / mode
   return (<><Row st={st} go={go}><div className={'grid ' + cls} key={gkey} ref={row}>{items.map((it, n) => (
     <article key={it.id} className={'card' + (rich(it) ? ' clickable' : '')} style={{ '--n': n }} onClick={rich(it) ? () => setV(n) : undefined}>
       <button className="thumb" onClick={(e) => { e.stopPropagation(); setV(n); }} aria-label={`View ${it.title}`}>
-        <Media src={THUMB_AT[it.id] != null ? null : it.image} video={it.videos?.[0]?.src} at={THUMB_AT[it.id]} alt={it.title} label={it.title} ratio={1.6} />{it.video && <b className="play">▶</b>}{it.software && <em className="badge"><SwIcon name={it.software} />{it.software}</em>}
+        {it.preview ? <Clip src={it.preview} poster={it.image} alt={it.title} /> : <Media src={THUMB_AT[it.id] != null ? null : it.image} video={it.videos?.[0]?.src} at={THUMB_AT[it.id]} alt={it.title} label={it.title} ratio={1.6} />}{it.video && <b className="play">▶</b>}{it.software && <em className="badge"><SwIcon name={it.software} />{it.software}</em>}
         </button>
       {rich(it) && <div className="cta" aria-hidden="true"><b>▶</b>{ctaLabel(it)}</div>}
       <h3>{it.title}</h3>{it.subtitle && <p className="csub">{it.subtitle}</p>}{it.description && <p>{it.description}</p>}
@@ -74,7 +80,7 @@ function Gallery({ filter }) { // masonry, no crop, objects keep their own aspec
   const items = cats.flatMap((c) => D.illustration.filter((i) => i.category === c)); let off = 0;
   return (<><div className="gallery" key={filter}>{cats.map((c) => { const intro = D.illustrationIntro[c], list = D.illustration.filter((i) => i.category === c), base = off; off += list.length;
     return (<section key={c} className="gcat">
-      <header><h3>{c}</h3>{intro.tagline && <strong className="gtag">{intro.tagline}</strong>}<p>{intro.text}</p><small>{intro.n} {intro.unit}</small></header>
+      <header><h3>{c}</h3></header>
       <Masonry>{list.map((it, k) => (
         <button key={it.id} className="art" style={{ '--n': k, '--r': (((base + k) * 53) % 5) - 2 + 'deg' }} onClick={() => setV(base + k)} aria-label={`View ${it.title}`}>
           <ArtPiece it={it} n={k} /></button>))}</Masonry></section>); })}</div>
@@ -84,7 +90,7 @@ function Gallery({ filter }) { // masonry, no crop, objects keep their own aspec
 function Awards() { // collectible paper cards over your drawn base. Click one → the big pop-up with the full text (same as projects).
   const [v, setV] = useState(null), [row, st, go] = useRow('awards');
   const items = D.awards.map((a) => ({ ...a, subtitle: `${a.year} · ${a.organization}`, tags: [a.badge], fallback: '/assets/ui/award-card.webp', images: [a.image] })); // pop-up art = your award image, or the card drawing if there isn't one
-  return (<><SecIntro d={D.awardsIntro} /><Row st={st} go={go}><div className="awards" ref={row}>{D.awards.map((a, n) => (
+  return (<><Row st={st} go={go}><div className="awards" ref={row}>{D.awards.map((a, n) => (
     <article key={a.id} className="award" style={{ '--n': n, '--r': ((n * 41) % 5) - 2 + 'deg', backgroundImage: `url(${asset('/assets/ui/award-card.webp')})` }}>
       <div className="aslot"><Media src={a.image} alt={a.title} label="" ratio={1.4} quiet /></div>
       <span className="year">{a.year}</span>
@@ -97,22 +103,31 @@ function Awards() { // collectible paper cards over your drawn base. Click one �
 }
 
 const bold = (t) => t.split('**').map((x, j) => (j % 2 ? <strong key={j}>{x}</strong> : x)); // **bold**
-function About() { // (bio panel: scroll hint below) positions are % regions of the 3840×2160 layout art — tweak in styles/main.css (.ab-*). Portrait/polaroids are painted into the art.
-  const A = about, C = A.contact, bio = useRef(), [more, setMore] = useState(false), [moreOpen, setMoreOpen] = useState(false); // `more` = the bio still has text below → show the "scroll" hint
+// Every card of public/assets/ui/about-layout.webp as a rectangle [x, y, w, h] (fractions of the 2200×1238 art). Phones re-use the SAME painted cards (cropped out of the art) in a stacked layout,
+// and the big bio card is stretched taller on desktop so more text fits. If you repaint the art and move a card, update its rectangle here.
+const R = { bio: [.277, .0436, .283, .57], skills: [.5645, .0436, .209, .341], int: [.5645, .402, .209, .339], soft: [.7836, .0388, .203, .391], con: [.786, .4426, .2045, .291],
+  ban: [.078, .727, .4218, .252], fig: [.0145, .016, .281, .659], p1: [.519, .756, .1427, .226], p2: [.678, .756, .1355, .226], p3: [.827, .743, .151, .239] };
+const rv = (r) => ({ '--x': r[0], '--y': r[1], '--w': r[2], '--h': r[3] });
+const Pp = () => <i className="pp" aria-hidden="true"><b /><b /><b /></i>; // painted paper behind a card: top edge · stretchy middle · bottom edge
+const Crop = ({ r, className = '' }) => <i className={'crop ' + className} style={rv(r)} aria-hidden="true" />;
+function About() { // desktop / landscape: cards are % regions of the painted layout art (styles/main.css .ab-*). Portrait phones & tablets: the same painted cards, stacked (styles/bento.css).
+  const A = about, bio = useRef(), [more, setMore] = useState(false), [moreOpen, setMoreOpen] = useState(false); // `more` = the bio still has text below → show the "scroll" hint
   useLayoutEffect(() => { const el = bio.current; if (!el) return; const f = () => setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 6); f(); el.addEventListener('scroll', f, { passive: true }); const ro = new ResizeObserver(f); ro.observe(el); return () => { el.removeEventListener('scroll', f); ro.disconnect(); }; }, []);
   return (<div className="about" style={{ '--bg': `url(${new URL(asset('/assets/ui/about-layout.webp'), document.baseURI).href})` }}>
     <div className="ab-sheet">
+      <figure className="ab-fig"><Crop r={R.fig} />{A.sticker && <span className="ab-note-m">{A.sticker}</span>}</figure>
       {A.sticker && <div className="ab-note"><span>{A.sticker}</span></div>}
-      <section className="ab-bio paper" ref={bio}><h3>{A.bioTitle}</h3>
+      <section className="ab-bio paper" style={rv(R.bio)}><Pp /><div className="ab-bio-in" ref={bio}><h3>{A.bioTitle}</h3>
         <p className="ab-lead">{bold(A.headline)}</p>
         {A.bio.map((b, i) => (typeof b === 'string' ? <p key={i}>{bold(b)}</p> : b.h ? <h4 key={i}>{b.h}</h4> : <p key={i} className={b.quote ? 'ab-quote' : undefined}>{bold(b.p)}</p>))}
-        <div className="ab-more"><button onClick={() => setMoreOpen(true)} aria-haspopup="dialog">{A.moreButton} ✦</button></div></section>
+        <div className="ab-more"><button onClick={() => setMoreOpen(true)} aria-haspopup="dialog">{A.moreButton} ✦</button></div></div></section>
       <button className={'ab-scroll' + (more ? ' on' : '')} tabIndex={more ? 0 : -1} aria-label="Scroll the text down" onClick={() => bio.current?.scrollBy({ top: bio.current.clientHeight * 0.8, behavior: 'smooth' })}>▼ Scroll</button>
-      <section className="ab-skills paper"><h3>★ {A.skillsTitle}</h3><Tags t={A.skills} /></section>
-      <section className="ab-soft paper"><h3>Software</h3><div className="soft">{A.software.map((s) => <span key={s.name} title={s.name} className={s.icon ? 'has-icon' : ''} style={s.icon ? undefined : { background: s.c }}>{s.icon ? <TrimmedIcon src={asset(s.icon)} alt={s.name} /> : s.short}<small>{s.name}</small></span>)}</div></section>
-      <section className="ab-int paper"><h3>♥ {A.learnTitle}</h3><ul>{A.learn.map((x) => <li key={x.name}><b>{x.name}</b>{x.text && <span>{x.text}</span>}</li>)}</ul></section>
-      <section className="ab-con paper"><h3>Contact</h3><ContactCard /></section>
-      <section className="ab-ban paper"><p className="hand">{A.banner}</p></section>
+      <section className="ab-skills paper" style={rv(R.skills)}><Pp /><h3>★ {A.skillsTitle}</h3><Tags t={A.skills} /></section>
+      <section className="ab-soft paper" style={rv(R.soft)}><Pp /><h3>Software</h3><div className="soft">{A.software.map((s) => <span key={s.name} title={s.name} className={s.icon ? 'has-icon' : ''} style={s.icon ? undefined : { background: s.c }}>{s.icon ? <TrimmedIcon src={asset(s.icon)} alt={s.name} /> : s.short}<small>{s.name}</small></span>)}</div></section>
+      <section className="ab-int paper" style={rv(R.int)}><Pp /><h3>♥ {A.learnTitle}</h3><ul>{A.learn.map((x) => <li key={x.name}><b>{x.name}</b>{x.text && <span>{x.text}</span>}</li>)}</ul></section>
+      <section className="ab-con paper" style={rv(R.con)}><Pp /><h3>Contact</h3><ContactCard /></section>
+      <section className="ab-ban paper"><Crop r={R.ban} className="ban-bg" /><p className="hand">{A.banner}</p></section>
+      <div className="ab-polas" aria-hidden="true"><Crop r={R.p1} /><Crop r={R.p2} /><Crop r={R.p3} /></div>
     </div>
     {moreOpen && <AboutMore more={A.more} onClose={() => setMoreOpen(false)} />}</div>);
 }
@@ -125,6 +140,6 @@ function Opinions() {
 
 export default function Section({ id, filter }) {
   const rig = filter === 'ALL' ? D.rigging : D.rigging.filter((r) => r.software === filter);
-  return { rigging: <Grid items={rig} />, animation: <Grid items={D.animation} cls="wide" />, modelling: filter === '3D MODELS' ? <Grid items={D.modelling} /> : filter === 'HAND-PAINTED TEXTURES' ? <><SecIntro d={D.handpaintedIntro} /><Grid items={D.handpainted} /></> : <><Grid items={D.modelling} /><SecIntro d={D.handpaintedIntro} mid /><Grid items={D.handpainted} /></>, illustration: <Gallery filter={filter} />,
+  return { rigging: <Grid items={rig} />, animation: <Grid items={D.animation} cls="wide" />, modelling: filter === '3D MODELS' ? <Grid items={D.modelling} /> : filter === 'HAND-PAINTED TEXTURES' ? <><Grid items={D.handpainted} /></> : <><Grid items={D.modelling} /><SecIntro d={D.handpaintedIntro} mid /><Grid items={D.handpainted} /></>, illustration: <Gallery filter={filter} />,
     awards: <Awards />, projects: <Grid items={D.projects} cls="wide big" />, about: <About />, opinions: <Opinions /> }[id];
 }

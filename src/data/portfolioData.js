@@ -87,7 +87,7 @@ export const rigging = [...blender, ...maya, ...harmony];
 
 // ---- ANIMATION ------------------------------------------------------------------------------------------
 // One video slot each: /assets/animation/animation-01.webm … (card thumbnail: animation-01.webp)
-const anim = (n, o) => ({ id: `animation-${n}`, image: `/assets/animation/animation-${n}.webp`, videos: [{ title: o.title, src: `/assets/animation/animation-${n}.webm` }], ...o });
+const anim = (n, o) => ({ id: `animation-${n}`, image: `/assets/animation/animation-${n}.webp`, preview: `/assets/animation/animation-${n}-preview.webm`, videos: [{ title: o.title, src: `/assets/animation/animation-${n}.webm` }], ...o });
 export const animation = [
   anim('01', { title: "Platillo: Intro", subtitle: "3D Animation · Visual Direction · Production",
     description: "The opening sequence of Platillo, a 13-minute interactive animated mystery. I contributed across the entire production pipeline, from character creation and rigging to animation, visual direction, and production coordination.",
@@ -101,7 +101,10 @@ export const animation = [
     description: "An animation study focused on understanding why a scene works, not simply reproducing its final poses.",
     tags: ['Animation', 'Blocking', 'Posing', 'Timing'],
     details: {"intro": ["I recreated the blocking of a scene from Despicable Me using community rigs from Agora.", "Rather than focusing on polish, I used the exercise to study timing, posing, staging, anticipation, and how a small change in a pose or timing can completely change the feeling of a shot."], "blocks": [{"p": ["I use exercises like this to understand the decisions behind animation, not just the techniques used to produce it."]}]} }),
-  anim('04', { title: 'Void', subtitle: 'Animation', description: '', tags: ['Animation'] }), // TODO: description / responsibilities not written yet
+  anim('04', { title: 'Vacío: Spaceship Scene', subtitle: 'Animation · Narrative VR · Timing',
+    description: "I was also responsible for animating the scene inside the spaceship, working with the timing and movement to make the sequence feel natural and emotionally engaging.", // ✏️ placeholder: swap for the animation-specific text
+    tags: ['3D Animation', 'Timing', 'Narrative VR'], image: 'https://img.youtube.com/vi/0ySPiH6JCBk/hqdefault.jpg', videos: [{ title: 'Vacío: spaceship scene', youtube: '0ySPiH6JCBk' }],
+    details: { intro: ["I was also responsible for animating the scene inside the spaceship, working with the timing and movement to make the sequence feel natural and emotionally engaging."] } }),
 ];
 
 // ---- 3D MODELLING ---------------------------------------------------------------------------------------

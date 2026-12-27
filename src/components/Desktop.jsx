@@ -33,7 +33,7 @@ export default function Desktop({ openId, onOpen, ready, introDone }) {
   return (<main className={'desktop' + (openId ? ' has-open' : '') + (ready ? ' ready' : '')} style={{ backgroundImage: `url(${asset('/assets/backgrounds/background.jpg')})` }}>
     <ParallaxBackground dim={!!openId} /><div className="vignette" />
     <Hotspots />
-    <header className="topbar"><img src={asset('/assets/intro/color-logo.webp')} alt="" /><span className="mar-logo">{site.name}</span><span className="clock"><ContactButton /><DockButton /><FsButton /><SfxToggle /><Clock /></span></header>
+    <header className="topbar"><img src={asset('/assets/intro/color-logo.webp')} alt="" /><span className="mar-logo">{site.name}</span><i className="ssc ss-top" aria-hidden="true" style={{ '--img': `url(${asset('/assets/ui/side-stars.webp')})` }} /><span className="clock"><ContactButton /><DockButton /><FsButton /><SfxToggle /><Clock /></span></header>
     <nav className="icons" aria-label="Portfolio sections">
       {sections.map((s, i) => (<button key={s.id} className={'icon' + (openId === s.id ? ' active' : '') + (hover === s.id ? ' hov' : '')} data-id={s.id}
         style={{ '--i': i, '--cx': (i % 4) - 1.5, '--r': ((i * 37) % 5) - 2 + 'deg' }} onMouseEnter={() => { setHover(s.id); prefetchSection(s.id); }} onMouseLeave={() => setHover(null)} onFocus={() => prefetchSection(s.id)} onTouchStart={() => prefetchSection(s.id)}
@@ -41,6 +41,6 @@ export default function Desktop({ openId, onOpen, ready, introDone }) {
         <img src={asset(`/assets/icons/${s.id}.webp`)} alt="" draggable="false" /><span>{s.label}</span></button>))}
     </nav>
     <aside className="smallwin" aria-label="Welcome" style={{ backgroundImage: `url(${asset('/assets/ui/small-window.webp')})` }}><TypeBox lines={site.welcome} run={introDone} /></aside>
-    <footer className="foot"><span>{site.tagline}</span></footer>
+    <footer className="foot"><i className="ssc ss-bot" aria-hidden="true" style={{ '--img': `url(${asset('/assets/ui/side-stars.webp')})` }} /><span>{site.tagline}</span></footer>
   </main>);
 }

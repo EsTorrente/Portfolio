@@ -1,0 +1,278 @@
+/* ===== Bento + frosted-glass pass =====
+   Tiles of frosted glass on the painted window, green as the "go / active" colour (orange stays the frame + titles).
+   Window art: public/assets/ui/main-window.webp, 1920×1180. Everything inside the window is placed in % of that art. */
+:root{--g:#b4d65a;--g2:#dcee8c;--gd:#2a3410;--glass:rgba(255,236,208,.06);--glass2:rgba(255,236,208,.11);--glassb:rgba(255,226,186,.2);--glassg:rgba(180,214,90,.14);--glassgb:rgba(180,214,90,.45)}
+
+/* ---------- desktop window: as wide as the screen allows ---------- */
+html:not(.compact) .win:not(.focus){width:min(98vw,calc(97vh*1.6271));aspect-ratio:1920/1180}
+html:not(.compact) .win:not(.focus) .wtab{left:7.6%;top:.7%;height:4.5%;gap:.7cqw;font-size:max(10px,.95cqw);letter-spacing:.12em}
+html:not(.compact) .win:not(.focus) .wtab img{height:120%}
+html:not(.compact) .win:not(.focus) .wctl{top:1.9%;right:3.6%;gap:.5cqw}
+html:not(.compact) .win:not(.focus) .wctl button{width:max(24px,2.1cqw);height:max(22px,2.1cqw);font-size:max(12px,1.2cqw);line-height:1;border-radius:.75cqw;color:var(--cr2);background:rgba(36,20,12,.55);border:1px solid rgba(255,226,186,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 .2cqw .6cqw #0005}
+html:not(.compact) .win:not(.focus) .wctl button:hover{background:rgba(180,214,90,.85);color:var(--gd);border-color:var(--g2)}
+html:not(.compact) .win:not(.focus) .wctl .wclose:hover{background:#e8714f;color:#fff;border-color:#ffb199}
+
+/* the PCs in front of / behind the window: smaller, and they shrink with the window */
+.deco-fl{max-height:60vh}
+.deco-br{scale:.82;transform-origin:100% 100%}
+
+/* body = [section panel | header + filters + content] */
+html:not(.compact) .win:not(.focus) .wbody{left:2.45%;right:2.65%;top:6.5%;bottom:3.2%;padding:.9cqw .9cqw .8cqw;overflow:hidden;display:grid;--sw:max(150px,13.4cqw);grid-template-columns:var(--sw) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:1.1cqw;row-gap:0;transition:opacity .5s .1s,grid-template-columns .45s cubic-bezier(.3,1,.4,1)}
+html:not(.compact) .win:not(.focus) .wmain{display:contents}
+html:not(.compact) .win:not(.focus) .content{grid-column:2;grid-row:3;min-height:0;overflow:auto;overflow-x:hidden;padding:.3cqw .5cqw 1.2cqw .1cqw;margin-right:-.5cqw;scrollbar-width:thin;scrollbar-color:var(--g) transparent}
+html:not(.compact) .win:not(.focus) .whead{grid-column:2;grid-row:1;display:flex;align-items:center;gap:1cqw;margin:0;padding:0 0 .8cqw;border:0}
+html:not(.compact) .win:not(.focus) .whead img{width:max(30px,3.3cqw)}
+html:not(.compact) .win:not(.focus) .whead h2{font-size:clamp(20px,2.35cqw,44px);letter-spacing:.015em}
+html:not(.compact) .win:not(.focus) .whead p{font-size:max(10px,.82cqw);margin-top:.15cqw;opacity:.75}
+html:not(.compact) .win:not(.focus) .whead p:nth-of-type(n+2){display:none}
+html:not(.compact) .win:not(.focus) .reel-btn{font-size:max(10px,.85cqw);padding:.5cqw 1cqw;border-color:var(--glassgb);background:var(--glassg);color:var(--g2);backdrop-filter:blur(8px)}
+html:not(.compact) .win:not(.focus) .reel-btn:hover,html:not(.compact) .win:not(.focus) .reel-btn:focus-visible{background:var(--g);color:var(--gd)}
+html:not(.compact) .win:not(.focus) .pills{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:.5cqw;margin:0 0 .9cqw}
+html:not(.compact) .win:not(.focus) .pills button{min-height:0;padding:.42cqw 1cqw;font-size:max(10px,.8cqw);letter-spacing:.05em;border-radius:99px;background:var(--glass);border:1px solid var(--glassb);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html:not(.compact) .win:not(.focus) .pills button:hover{background:var(--glass2);border-color:var(--cr2)}
+html:not(.compact) .win:not(.focus) .pills button.on{background:var(--g);color:var(--gd);border-color:var(--g2);font-weight:700;box-shadow:0 .25cqw 1cqw rgba(180,214,90,.35)}
+
+/* section panel: one frosted tile, no nested folders (filters live in the pills now) */
+html:not(.compact) .win:not(.focus) .side{grid-column:1;grid-row:1/-1;position:relative;top:auto;max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden;gap:.3cqw;padding:.6cqw .6cqw 3.2cqw;border-radius:1.5cqw;background:var(--glass);border:1px solid var(--glassb);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 .8cqw 2cqw #0006,inset 0 1px 0 #ffffff1f;scrollbar-width:none}
+html:not(.compact) .win:not(.focus) .side::-webkit-scrollbar{display:none}
+html:not(.compact) .win:not(.focus) .sub,html:not(.compact) .win:not(.focus) .chev{display:none!important}
+html:not(.compact) .win:not(.focus) .side .grp>button{padding:.62cqw .75cqw;gap:.65cqw;border-radius:1cqw;font-size:max(11px,.9cqw);letter-spacing:.03em}
+html:not(.compact) .win:not(.focus) .side img{width:max(20px,1.9cqw)}
+html:not(.compact) .win:not(.focus) .side .grp>button:hover{background:var(--glass2);transform:none}
+html:not(.compact) .win:not(.focus) .side .grp>button.on{background:linear-gradient(135deg,var(--g2),var(--g));color:var(--gd);font-weight:700;box-shadow:0 .35cqw 1.1cqw rgba(180,214,90,.4)}
+html:not(.compact) .win:not(.focus) .side .grp>button.on img{filter:drop-shadow(0 1px 0 #fff6)}
+.side-hide{display:none}
+html:not(.compact) .win:not(.focus) .side-hide{display:flex;align-items:center;gap:.5cqw;width:100%;padding:.4cqw .6cqw;margin:0 0 .3cqw;border-radius:.9cqw;font-size:max(9.5px,.75cqw);letter-spacing:.06em;color:var(--cr);opacity:.75;transition:.2s}
+html:not(.compact) .win:not(.focus) .side-hide b{display:grid;place-items:center;width:1.5cqw;height:1.5cqw;border-radius:50%;background:var(--glass2);border:1px solid var(--glassb);font-size:max(12px,1.1cqw);line-height:1}
+html:not(.compact) .win:not(.focus) .side-hide:hover{opacity:1;background:var(--glass)}
+html:not(.compact) .win:not(.focus) .esc{grid-column:1;grid-row:3;align-self:end;justify-self:start;margin:0 0 .9cqw .9cqw;z-index:2;font-size:max(9px,.72cqw);opacity:.6}
+html:not(.compact) .win:not(.focus) .esc:hover{opacity:1}
+
+/* panel hidden → content takes the whole width; a small › tab brings it back */
+html:not(.compact) .win.panel-off:not(.focus) .wbody{grid-template-columns:0 minmax(0,1fr);column-gap:0}
+html:not(.compact) .win.panel-off:not(.focus) .side,html:not(.compact) .win.panel-off:not(.focus) .esc{display:none}
+.panel-show{display:none}
+.win.panel-off .panel-show{display:grid;place-items:center;position:absolute;z-index:6;left:0;top:.9cqw;width:max(24px,1.9cqw);height:max(34px,3cqw);border-radius:0 1cqw 1cqw 0;background:linear-gradient(135deg,var(--g2),var(--g));color:var(--gd);font:700 max(16px,1.5cqw)/1 var(--mono);box-shadow:0 .3cqw 1cqw #0008;transition:transform .2s}
+.win.panel-off .panel-show:hover{transform:translateX(2px)}
+html:not(.compact) .win.panel-off:not(.focus) .whead{padding-left:2.4cqw}
+
+/* ---------- cards ---------- */
+.card{background:var(--glass);border:1px solid var(--glassb);border-radius:16px;padding:9px;backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 10px 26px #0005,inset 0 1px 0 #ffffff1f}
+.card:hover{transform:translateY(-3px);border-color:var(--glassgb)}
+.card.clickable{border-color:var(--glassb)}
+.card.clickable:hover{border-color:var(--g);box-shadow:0 14px 30px #000a,0 0 0 1px var(--glassgb),0 0 26px rgba(180,214,90,.25)}
+.card .thumb{border-radius:11px}.thumb:has(+ .cta){border-radius:11px 11px 0 0}
+.card h3{font-size:clamp(13px,1.05cqw,16px);margin:11px 4px 5px}
+.card p{margin-left:4px;margin-right:4px}.card .csub{margin:-1px 4px 7px;color:var(--y2)}
+.card .tags{margin:9px 4px 2px}
+.tags span{background:var(--glassg);border-color:rgba(180,214,90,.38);color:#e6f6d8}
+.cta{border-radius:0 0 11px 11px;color:var(--gd);background:linear-gradient(90deg,var(--g),var(--g2))}
+.cta b{background:var(--gd)}.cta b::after{background:var(--g2)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2a3410cc}70%,100%{box-shadow:0 0 0 9px #2a341000}}
+.badge{background:rgba(22,12,7,.62);color:var(--y2);border:1px solid rgba(255,226,186,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.more{border-color:var(--glassgb);color:var(--g2);background:var(--glassg);margin:10px 4px 4px}
+.more:hover,.clickable:hover .more{background:var(--g);color:var(--gd)}
+.thumb .vthumb,.thumb .clip{position:absolute;inset:0;width:100%;height:100%}.thumb .clip{display:block}
+.thumb .clip .vthumb{object-fit:cover;object-position:50% 40%}
+
+/* grids: a little more air, and the wide cards (animation / projects) get more of the row */
+html:not(.compact) .win:not(.focus) .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(210px,19.5cqw)),1fr));gap:1.1cqw}
+html:not(.compact) .win:not(.focus) .grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(270px,23.5cqw)),1fr))}
+html:not(.compact) .win:not(.focus) .grid.big{gap:1.3cqw}
+html:not(.compact) .win:not(.focus) .card p{font-size:max(11px,.86cqw)}
+
+/* ---------- compact (phones / tablets) ---------- */
+html.compact .win:not(.focus) .rail{background:rgba(13,7,5,.9);border-right:1px solid var(--glassb)}
+html.compact .rail button.on{background:linear-gradient(135deg,var(--g2),var(--g))}
+html.compact .rail button.on img{filter:brightness(.18) contrast(1.3)}
+html.compact .rail-back{color:var(--g2);border-color:var(--glassgb);background:var(--glassg);font-weight:700}
+html.compact .pills button{background:var(--glass);border-color:var(--glassb)}
+html.compact .pills button.on{background:var(--g);color:var(--gd);border-color:var(--g2);font-weight:700}
+html.compact .win:not(.focus) .reel-btn{border-color:var(--glassgb);background:var(--glassg);color:var(--g2)}
+html.compact:not(.portrait) .win.panel-off:not(.focus) .wbody,html.tablet.compact .win.panel-off:not(.focus) .wbody{grid-template-columns:0 minmax(0,1fr)!important}
+html.compact .win.panel-off:not(.focus) .rail{display:none}
+html.compact:not(.portrait) .win.panel-off .panel-show,html.tablet.compact .win.panel-off .panel-show{top:50%;transform:translateY(-50%);width:22px;height:60px;font-size:20px;border-radius:0 12px 12px 0;opacity:.92}
+html.tablet.compact .win.panel-off .panel-show{width:30px;height:84px;font-size:26px}
+html.compact:not(.portrait) .win.panel-off .panel-show:hover,html.tablet.compact .win.panel-off .panel-show:hover{transform:translateY(-50%)}
+html.compact:not(.portrait) .win:not(.focus) .wmain{padding-left:14px}
+html.compact:not(.portrait) .win.panel-off:not(.focus) .whead,html.compact:not(.portrait) .win.panel-off:not(.focus) .pills{padding-left:30px}
+/* portrait phones: the section bar sits at the bottom → ⌄ Hide folds it away, a small ⌃ tab at the bottom brings it back */
+html.compact.portrait:not(.tablet) .rail .rail-back::before{content:"⌄"}
+html.compact.portrait:not(.tablet) .rail .rail-back::after{content:"Hide"}
+html.compact.portrait:not(.tablet) .win.panel-off .panel-show{top:auto;bottom:calc(0px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:72px;height:24px;border-radius:14px 14px 0 0;font-size:0;opacity:.95}
+html.compact.portrait:not(.tablet) .win.panel-off .panel-show::before{content:"›";display:block;font-size:22px;line-height:1;transform:rotate(-90deg)}
+html.compact.portrait:not(.tablet) .win.panel-off:not(.focus) .wmain{padding-bottom:36px}
+
+/* ---------- About: same painted cards everywhere ---------- */
+.ab-fig,.ab-polas,.ab-note-m,.ab-ban .crop,.pp{display:none}
+.crop{display:block;width:100%;aspect-ratio:calc(var(--w) * 2200 / (var(--h) * 1238));background:var(--bg) no-repeat;background-size:calc(100% / var(--w)) calc(100% / var(--h));background-position:calc(var(--x) / (1 - var(--w)) * 100%) calc(var(--y) / (1 - var(--h)) * 100%)}
+/* 3-slice paper: torn top · stretchy middle · torn bottom, all cropped out of about-layout.webp */
+.pp{--nh:calc(var(--h) / var(--w) * .5627 * 100cqw);position:absolute;inset:0;flex-direction:column;container-type:inline-size;pointer-events:none;overflow:hidden;z-index:0}
+.pp b{display:block;background:var(--bg) no-repeat;background-size:calc(100cqw / var(--w)) auto;background-position-x:calc(var(--x) / (1 - var(--w)) * 100%)}
+.pp b:nth-child(1){height:calc(.18 * var(--nh));flex:none;background-position-y:calc(-1 * var(--y) / var(--w) * .5627 * 100cqw)}
+.pp b:nth-child(2){flex:1;min-height:0;background-size:calc(100cqw / var(--w)) calc(100% / (.64 * var(--h)));background-position-y:calc((var(--y) + .18 * var(--h)) / (1 - .64 * var(--h)) * 100%)}
+.pp b:nth-child(3){height:calc(.18 * var(--nh));flex:none;background-position-y:calc(-1 * (var(--y) + .82 * var(--h)) / var(--w) * .5627 * 100cqw)}
+
+/* desktop + landscape phones: the bio card is stretched taller (painted paper is re-cropped, text size unchanged) */
+html:is(:not(.compact),.wideabout) .ab-bio{left:27.7%;top:4.4%;width:28.3%;height:67.5%;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+html:is(:not(.compact),.wideabout) .ab-bio .pp{display:flex;filter:drop-shadow(0 .25cqw .5cqw #0006)}
+.ab-bio-in{position:absolute;inset:0 0 15% 0;overflow:auto;padding:1.9cqw 1.8cqw .6cqw 1.9cqw;scrollbar-width:thin;scrollbar-color:#b66a1f #b66a1f26;-webkit-mask-image:linear-gradient(transparent 0,#000 1.4cqw,#000 calc(100% - 1.6cqw),transparent);mask-image:linear-gradient(transparent 0,#000 1.4cqw,#000 calc(100% - 1.6cqw),transparent);z-index:1}
+.ab-bio-in::-webkit-scrollbar{width:9px}.ab-bio-in::-webkit-scrollbar-thumb{background:#b66a1f;border-radius:9px}.ab-bio-in::-webkit-scrollbar-track{background:#b66a1f26;border-radius:9px}
+html:is(:not(.compact),.wideabout) .ab-scroll{top:63.4%}
+.about .paper>:not(.pp):not(.ab-bio-in){position:relative;z-index:1}
+
+/* phones + portrait tablets: the painted pieces stacked */
+html.compact:not(.wideabout) .about{container-type:normal;aspect-ratio:auto;background:none;padding:2px 2px 28px}
+html.compact:not(.wideabout) .ab-sheet{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:640px;margin:0 auto;font-size:14px;container-type:inline-size}
+html.compact:not(.wideabout) .ab-sheet>*{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.compact:not(.wideabout) .ab-note,html.compact:not(.wideabout) .ab-scroll{display:none!important}
+html.compact:not(.wideabout) .ab-fig{display:block;margin:0 4px}
+html.compact:not(.wideabout) .ab-note-m{display:grid;place-items:center;position:absolute;left:51.6%;top:74.6%;width:44%;height:16%;transform:rotate(-9deg);text-align:center;font:700 clamp(15px,6.4cqw,28px)/1 var(--hand);color:#4a2308}
+html.compact:not(.wideabout) .ab-sheet .paper{padding:0;background:none!important;box-shadow:none!important;border-radius:0}
+html.compact:not(.wideabout) .ab-sheet .paper .pp{display:flex;filter:drop-shadow(0 4px 8px #0007)}
+html.compact:not(.wideabout) .ab-sheet .paper>:not(.pp){margin-left:clamp(20px,7cqw,34px);margin-right:clamp(20px,7cqw,34px)}
+html.compact:not(.wideabout) .ab-sheet .paper>h3{margin-top:clamp(22px,7cqw,32px)}
+html.compact:not(.wideabout) .ab-sheet .paper>:last-child{margin-bottom:clamp(24px,7.5cqw,34px)}
+html.compact:not(.wideabout) .ab-bio .ab-bio-in{position:relative;inset:auto;overflow:visible;padding:clamp(22px,7cqw,32px) clamp(20px,7cqw,34px) clamp(30px,9cqw,44px);-webkit-mask-image:none;mask-image:none}
+html.compact:not(.wideabout) .ab-bio .ab-more{padding-bottom:6px}
+html.compact:not(.wideabout) .ab-ban{background:none!important;box-shadow:none!important;padding:0!important;display:block!important;container-type:inline-size;filter:drop-shadow(0 4px 8px #0007)}
+html.compact:not(.wideabout) .ab-ban .ban-bg{display:block}
+html.compact:not(.wideabout) .ab-sheet .ab-ban .hand{position:absolute;left:32%;right:6%;top:0;bottom:0;display:flex;align-items:center;width:auto;margin:0;font:700 max(14px,4.7cqw)/1.15 var(--hand);text-align:left;white-space:pre-line}
+html.compact:not(.wideabout) .ab-polas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;filter:drop-shadow(0 4px 8px #0007)}
+html.compact:not(.wideabout) .ab-sheet .tags span{font-size:12px}
+html.tablet.compact:not(.wideabout) .ab-sheet{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+html.tablet.compact:not(.wideabout) .ab-sheet>.ab-fig,html.tablet.compact:not(.wideabout) .ab-sheet>.ab-polas{grid-column:1/-1;justify-self:center;width:min(100%,520px)!important}
+html.tablet.compact:not(.wideabout) .ab-bio,html.tablet.compact:not(.wideabout) .ab-ban{grid-column:1/-1}
+html.compact:not(.wideabout):not(.tablet):not(.portrait) .ab-sheet{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+html.compact:not(.wideabout):not(.tablet):not(.portrait) .ab-fig,html.compact:not(.wideabout):not(.tablet):not(.portrait) .ab-polas,html.compact:not(.wideabout):not(.tablet):not(.portrait) .ab-bio,html.compact:not(.wideabout):not(.tablet):not(.portrait) .ab-ban{grid-column:1/-1}
+
+@media (prefers-reduced-motion:reduce){.win.panel-off .panel-show{transition:none}}
+
+/* contact card inside the stacked paper: narrower margins, rows may shrink instead of spilling out */
+html.compact:not(.wideabout) .ab-sheet .ab-con>:not(.pp){margin-left:clamp(12px,4.2cqw,20px);margin-right:clamp(12px,4.2cqw,20px)}
+html.compact:not(.wideabout) .ab-sheet .ab-con>h3{margin-left:clamp(20px,7cqw,34px)}
+html.compact:not(.wideabout) .ab-con .cc-name{font-size:clamp(22px,7.2cqw,30px)!important}
+html.compact:not(.wideabout) .ab-con .cc-list li,html.compact:not(.wideabout) .ab-con .cc-btn{min-width:0}
+html.compact:not(.wideabout) .ab-con .cc-btn b,html.compact:not(.wideabout) .ab-con .cc-btn small{min-width:0;overflow-wrap:anywhere}
+html.compact:not(.wideabout) .ab-con .cc-copy{width:56px}
+html.compact:not(.wideabout) .ab-con .cc-btn b,html.compact:not(.wideabout) .ab-con .cc-btn small{white-space:normal!important;font-size:13px!important}
+html.compact:not(.wideabout) .ab-con a.cc-btn{padding:10px 12px;gap:10px}
+html.compact:not(.wideabout) .ab-con .cc-btn i{width:36px;height:36px}
+html.compact:not(.wideabout) .ab-con .cc-list,html.compact:not(.wideabout) .ab-con .cc{min-width:0;width:auto}
+html.compact:not(.wideabout) .ab-fig .crop{clip-path:polygon(0 0,92.5% 0,92.5% 66%,100% 66%,100% 100%,0 100%)}
+
+/* reel button: in the filter row on desktop (header copy only when the section has no filters), beside the title on phones */
+.reel-btn.in-pills{display:none}
+html:not(.compact) .win:not(.focus) .whead-t.has-pills .reel-btn{display:none}
+html:not(.compact) .win:not(.focus) .pills .reel-btn.in-pills{display:inline-flex;margin-left:.6cqw;align-items:center;gap:.5em;border:1.5px solid var(--glassgb);border-radius:99px;background:var(--glassg);color:var(--g2);font:700 max(10px,.8cqw)/1 var(--mono);padding:.45cqw 1cqw}
+html:not(.compact) .win:not(.focus) .pills .reel-btn.in-pills:hover{background:var(--g);color:var(--gd)}
+html:not(.compact) .win:not(.focus) .whead-t{justify-content:flex-start}
+
+/* awards: the year is a proper badge inside the card */
+.award .year{left:11%;top:10.5%;font-size:5.2cqw;letter-spacing:.06em;padding:.7cqw 3cqw;background:#f6dcae;border:1.5px solid #9b5a22;border-radius:99px;box-shadow:0 .6cqw 1.4cqw #0005;transform:rotate(-4deg);line-height:1;z-index:1}
+
+/* About cards that scroll (software, learn): the list scrolls INSIDE the paper, the title stays put */
+html:is(:not(.compact),.wideabout) .ab-soft,html:is(:not(.compact),.wideabout) .ab-int{display:flex;flex-direction:column;overflow:hidden!important;padding-bottom:2.4cqw}
+html:is(:not(.compact),.wideabout) .ab-soft .soft,html:is(:not(.compact),.wideabout) .ab-int ul{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b66a1f #0000;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.4cqw),transparent);mask-image:linear-gradient(#000 calc(100% - 1.4cqw),transparent);padding-bottom:1.2cqw}
+
+/* ===== Window dressing (desktop): painted side panel, hanging-stars + plant foreground, my name on the tab ===== */
+/* SidePanel.png / Foreground.png / SideStars.png share ONE 16:9 canvas in which the window sits at x .103 · y .061 · w .797 · h .872 → they are laid over the window with that same offset */
+html:not(.compact) .win:not(.focus){width:min(88vw,calc(91vh*1.6271))}
+.wl{display:none}
+html:not(.compact) .win:not(.focus) .wl{display:block;position:absolute;left:-12%;top:-6.2%;width:123.5%;height:113.5%;max-width:none;pointer-events:none;user-select:none}
+.wl-panel{z-index:0}.wl-fg{z-index:7;transition:opacity .3s}
+html:not(.compact) .win.panel-off .wl-panel{display:none}
+html:not(.compact) .win:not(.focus) .wbody{--wh:calc(100cqw / 1.6271);--sw:13.6cqw;column-gap:1.4cqw}
+html:not(.compact) .win:not(.focus) .side{position:absolute;left:-1.7cqw;width:15cqw;top:calc(.082 * var(--wh));height:calc(.56 * var(--wh));bottom:auto;grid-column:auto;grid-row:auto;padding:0 .9cqw;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
+html:not(.compact) .win:not(.focus) .side .grp>button{color:#fbe9cc}
+html:not(.compact) .win:not(.focus) .side-hide{color:#fbe9cc;opacity:.85}
+html:not(.compact) .win:not(.focus) .esc{display:none}
+.wtab b.wname{font:400 max(13px,1.55cqw)/1 var(--logo,var(--serif));letter-spacing:.07em;color:var(--cr2);text-shadow:.05em .07em 0 #c4540a,0 .1em .3em #0009;text-transform:none;-webkit-text-stroke:.4px currentColor}
+html:not(.compact) .win:not(.focus) .wtab{left:7.4%;gap:.8cqw}
+
+/* the PCs sit BEHIND the window now, and a little darker (like the column on the right) */
+.deco-fl{z-index:0;filter:drop-shadow(0 12px 20px #000b) brightness(.55) saturate(.9)}
+.deco-br{filter:drop-shadow(0 20px 30px #000a) brightness(.6) saturate(.9)}
+
+/* main screen: the star lines of SideStars.png next to the name and next to the tagline */
+.ssc{display:block;flex:none;background:var(--img) no-repeat;aspect-ratio:calc(var(--w) * 3840 / (var(--h) * 2160));background-size:calc(100% / var(--w)) calc(100% / var(--h));background-position:calc(var(--x) / (1 - var(--w)) * 100%) calc(var(--y) / (1 - var(--h)) * 100%);pointer-events:none}
+.ss-top{--x:.2315;--y:.0847;--w:.175;--h:.0329;width:clamp(150px,17.5vw,420px);margin-left:-.2vw}
+.ss-bot{--x:.7138;--y:.912;--w:.0919;--h:.0371;width:clamp(90px,9.2vw,240px);margin-right:1.4vw;display:inline-block;vertical-align:middle}
+.foot{display:flex;align-items:center;justify-content:flex-end}
+html.compact .ssc{display:none}
+
+/* ===== Item pop-up (ProjectViewer): wider, two bento tiles (media · text) ===== */
+html body .viewer.pv{background:radial-gradient(120% 100% at 50% 40%,#1a0f0acc,#050302ee);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html body .viewer.pv .pv-panel{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;gap:clamp(8px,1vw,16px);padding:0}
+html body .viewer.pv .pv-media,html body .viewer.pv .pv-text{border:1px solid #ffffff1f;border-radius:22px;background:linear-gradient(160deg,#2a1a12e6,#170e0af2);box-shadow:0 22px 60px #000a,inset 0 1px 0 #ffffff14;overflow:hidden}
+html body .viewer.pv .pv-media{border-right:1px solid #ffffff1f}
+html body .viewer.pv .pv-stage{border-radius:16px;margin:10px 10px 0;background:#000;overflow:hidden}
+html body .viewer.pv .pv-text{overflow:auto;padding:clamp(18px,2vw,32px);font-size:13.5px;line-height:1.7;scrollbar-color:#b4d65a66 transparent}
+html body .viewer.pv .pv-text h3{color:var(--cr2);font-size:clamp(28px,3vw,44px)}
+html body .viewer.pv .pv-text header small{color:var(--g);letter-spacing:.12em}
+html body .viewer.pv .pv-block h4{color:var(--g2);border-bottom:1px solid #b4d65a33}
+html body .viewer.pv .pv-block li::before{color:var(--g)}
+html body .viewer.pv .pv-note{border-left-color:var(--g);background:#b4d65a14;border-radius:0 14px 14px 0}
+html body .viewer.pv .pv-note b,html body .viewer.pv .pv-cert{color:var(--g2)}
+html body .viewer.pv .pv-cert{border-color:var(--g)}html body .viewer.pv .pv-cert:hover{background:var(--g);color:var(--gd)}
+html body .viewer.pv .pv-list{border-top:0;padding:10px 12px 12px;gap:8px}
+html body .viewer.pv .pv-list button{border:1px solid #ffffff26;border-radius:99px;background:#ffffff0d;color:var(--cr2)}
+html body .viewer.pv .pv-list button:hover{background:#b4d65a22;border-color:var(--g)}
+html body .viewer.pv .pv-list button.on{background:var(--g);border-color:var(--g);color:var(--gd)}html body .viewer.pv .pv-list button.on span{color:var(--gd)}
+html body .viewer.pv .pv-list button img{border-radius:8px}
+html body .viewer.pv .vbtn{background:#1a0f0acc;border:1px solid #ffffff3a;backdrop-filter:blur(6px);color:var(--cr2)}
+html body .viewer.pv .vbtn:hover{background:var(--g);color:var(--gd);border-color:var(--g)}
+@media (min-width:901px){html body .viewer.pv .pv-panel{width:min(1680px,calc(100vw - 132px));height:min(92dvh,940px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+html.compact:not(.portrait) body .viewer.pv .pv-panel,html.compact:not(.portrait) .viewer.pv .pv-panel{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+html.compact .viewer.pv .pv-media,html.compact .viewer.pv .pv-text{border-radius:16px}
+html.compact .viewer.pv .pv-stage{margin:6px 6px 0;border-radius:12px}
+
+/* pop-up text tile: the text fades out under the rounded edges instead of being cut flat, and keeps breathing room at both ends */
+html body .viewer.pv .pv-text{padding:clamp(22px,2.2vw,34px) clamp(22px,2.4vw,36px) clamp(34px,3vw,48px);scrollbar-gutter:stable;-webkit-mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 22px,#000 calc(100% - 26px),transparent 100%)}
+html.compact .viewer.pv .pv-text{padding:20px 20px 36px}
+
+/* ===== round 2 ===== */
+/* side menu: the window body no longer clips the nav on the left (it only clips the other three sides) */
+html:not(.compact) .win:not(.focus) .wbody{overflow:visible;clip-path:inset(0 0 0 -18cqw)}
+/* the tab: UI display font, centred in the brown strip */
+.wtab b.wname{font:400 max(14px,1.75cqw)/1 var(--zaslia,'Zaslia',Georgia,serif);letter-spacing:.06em;-webkit-text-stroke:.5px currentColor;text-shadow:0 0 .3em #ff8c1844,.04em .06em 0 #c4540a99,0 .1em .2em #0008;transform:translateY(.02em)}
+/* pop-up text tile: scrolls inside a real top/bottom margin (transparent borders are outside the scroll area), no fade, the tile itself is never faded */
+html body .viewer.pv .pv-text{-webkit-mask-image:none;mask-image:none;border:0;border-top:clamp(18px,1.8vw,28px) solid transparent;border-bottom:clamp(18px,1.8vw,28px) solid transparent;background-origin:border-box;background-clip:border-box;outline:1px solid #ffffff1f;outline-offset:-1px;padding:0 clamp(22px,2.4vw,36px) clamp(8px,1vw,14px);box-sizing:border-box}
+html.compact .viewer.pv .pv-text{padding:0 18px 8px;border-top-width:16px;border-bottom-width:16px}
+html body .viewer.pv .pv-text{background:#1e130e;padding-top:4px}
+html.compact .viewer.pv .pv-text{padding-top:4px}
+.wtab b.wname{transform:translateY(.07em)}
+html body .viewer.pv .pv-text{box-shadow:0 22px 60px #000a;padding-top:8px}
+
+/* ===== round 3 ===== */
+.wtab b.wname{font-size:max(12px,1.45cqw)}
+/* the painted side panel sits slightly behind the nav → they drift a little against each other with the pointer (3D feel) */
+html:not(.compact) .win:not(.focus) .wl-panel{transform:translate(calc(var(--px,0) * -1.1cqw),calc(var(--py,0) * -.8cqw));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+html:not(.compact) .win:not(.focus) .side{translate:calc(var(--px,0) * -2.4cqw) calc(var(--py,0) * -1.7cqw);transition:translate .4s cubic-bezier(.2,.8,.2,1)}
+/* About me / Opinions: the pieces rise in one after another, like the cards of the other sections */
+@keyframes secIn{from{opacity:0;translate:0 22px;scale:.96}}
+.about>*,.opinions>*{animation:secIn .65s cubic-bezier(.2,1.2,.4,1) both}
+.about>:nth-child(1),.opinions>:nth-child(1){animation-delay:70ms}
+.about>:nth-child(2),.opinions>:nth-child(2){animation-delay:140ms}
+.about>:nth-child(3),.opinions>:nth-child(3){animation-delay:210ms}
+.about>:nth-child(4),.opinions>:nth-child(4){animation-delay:280ms}
+.about>:nth-child(5),.opinions>:nth-child(5){animation-delay:350ms}
+.about>:nth-child(6),.opinions>:nth-child(6){animation-delay:420ms}
+.about>:nth-child(7),.opinions>:nth-child(7){animation-delay:490ms}
+.about>:nth-child(8),.opinions>:nth-child(8){animation-delay:560ms}
+.about>:nth-child(9),.opinions>:nth-child(9){animation-delay:630ms}
+.about>:nth-child(10),.opinions>:nth-child(10){animation-delay:700ms}
+.about>:nth-child(11),.opinions>:nth-child(11){animation-delay:770ms}
+.about>:nth-child(12),.opinions>:nth-child(12){animation-delay:840ms}
+.about>:nth-child(13),.opinions>:nth-child(13){animation-delay:910ms}
+.about>:nth-child(14),.opinions>:nth-child(14){animation-delay:980ms}
+@media (prefers-reduced-motion:reduce){.about>*,.opinions>*{animation:none}}
+
+/* ===== round 4 ===== */
+/* "View project" bars: back to the orange of the original UI (the tags/pills keep the green) */
+.cta{color:var(--bg);background:linear-gradient(90deg,var(--o2),var(--y))}
+.cta b{background:var(--bg)}.cta b::after{background:var(--y)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #1b100bcc}70%,100%{box-shadow:0 0 0 9px #1b100b00}}
+/* side panel + its buttons move as ONE piece */
+html:not(.compact) .win:not(.focus) .wl-panel{transform:translate(calc(var(--px,0) * -1.3cqw),calc(var(--py,0) * -.9cqw))}
+html:not(.compact) .win:not(.focus) .side{translate:calc(var(--px,0) * -1.3cqw) calc(var(--py,0) * -.9cqw)}

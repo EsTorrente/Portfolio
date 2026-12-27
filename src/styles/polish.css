@@ -101,3 +101,8 @@ html.compact:not(.tablet) .win:not(.focus) .reel-btn{min-height:32px;padding:.45
 html.compact:not(.tablet) .win:not(.focus) .whead{max-height:140px;overflow:hidden;transition:max-height .28s ease,padding .28s ease,opacity .2s ease,margin .28s ease}
 html.compact:not(.tablet) .win.scrolled:not(.focus) .whead{max-height:0;padding-top:0;padding-bottom:0;margin:0;opacity:0;pointer-events:none}   /* scrolling down folds the title strip away */
 @media (prefers-reduced-motion:reduce){html.compact:not(.tablet) .win:not(.focus) .whead{transition:none}}
+
+/* project pop-up: the video must not cast a shadow over the chapter buttons; on phones the buttons sit BELOW the video */
+.viewer.pv video,.viewer.pv iframe,.viewer.pv img{box-shadow:none;border-radius:0}
+html.compact .pv-list{order:0;border-bottom:0;border-top:1px solid #ff8c1855}
+html.compact.portrait .pv-panel{grid-template-columns:1fr;grid-template-rows:minmax(0,auto) minmax(0,1fr)}html.compact.portrait .pv-media{max-height:46dvh}html.compact.portrait .pv-stage{aspect-ratio:16/9;flex:none;height:auto}html.compact.portrait .pv-text{min-height:0}
