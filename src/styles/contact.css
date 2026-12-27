@@ -119,3 +119,7 @@ html.compact.wideabout .ab-con a.cc-copy{display:none!important}
 html.compact.wideabout .ab-con .cc-list li{grid-template-columns:minmax(0,1fr)}
 /* tablet portrait: wide single column, comfortable rows */
 @media (min-width:600px){html.compact:not(.wideabout) .ab-con .cc-btn small{font-size:14px!important}html.compact:not(.wideabout) .ab-con .cc-list{max-width:620px}}
+
+/* landscape phones: the close ✕ gets its own gutter so it never sits on the "Write" button */
+@media (max-height:480px){.cs-card{padding-right:68px}.cs-x{right:10px;top:10px}.cs-card:before{display:none}}
+@media (max-height:480px){.cs-card{padding-right:64px}.cs-x{right:8px;top:8px}}

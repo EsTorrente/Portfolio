@@ -494,3 +494,17 @@ html.compact .op-back-desk{top:max(12px,env(safe-area-inset-top));padding:5px 12
 .op-contact-btn span,.contact-btn span{display:inline-grid;place-items:center}
 .op-contact-btn svg{width:22px;height:22px}
 .ow.pt .op-hero{inset:27vh 0 auto 0;height:26vh;justify-content:center;padding-bottom:0}
+
+/* round 13 */
+html.compact .op-mute{right:auto;left:max(12px,env(safe-area-inset-left))}
+html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right))}
+@media (pointer:coarse) and (min-width:901px) and (min-height:521px){
+  .ow.mob.tab .op-hero{height:35vh;padding-right:5.6vw}
+}
+
+/* round 13 */
+html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right))}
+.op-mute{right:auto;left:max(12px,env(safe-area-inset-left))}
+@media (pointer:coarse) and (min-width:901px) and (min-height:521px){
+  .ow.mob.tab:not(.pt) .op-hero{height:42vh;padding:0 5.2vw 0 0;transform:translateY(-3vh)}
+}
