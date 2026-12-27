@@ -86,6 +86,8 @@ export default function App() {
     addEventListener('pointerdown', down, true); addEventListener('click', click, true); return () => { removeEventListener('pointerdown', down, true); removeEventListener('click', click, true); }; }, []);
   useEffect(() => initSfx(), []);
   const openSec = useCallback((id, rect) => { if (rect) play('open'), setOrigin(rect); location.hash = routeHash(focus, id); }, [focus]);
+  const toIntro = useCallback(() => { if (focus) return; setSpot(null); setOpen(null); setOrigin(null); history.pushState('', document.title, location.pathname + location.search); setReenter('auto'); setOpening(true); }, [focus]);
+  useEffect(() => { addEventListener('mar:intro', toIntro); return () => removeEventListener('mar:intro', toIntro); }, [toIntro]);
   const closed = useCallback(() => { setSpot(null); history.pushState('', document.title, location.pathname + location.search); setOpen(null); setOrigin(null); }, []);
   return (<>
     <Opening active={opening} reenter={reenter} loaded={loaded} pct={pct} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
@@ -98,7 +100,7 @@ export default function App() {
     {preview && open === preview && <PreviewReel key={preview} id={preview} onClose={() => setPreview(null)} />}
     <ContactSheet />
     {boot && <Boot onDone={() => setBoot(false)} />}
-    {!opening && phase === 'done' && !open && !focus && !boot && !reducedMotion() && matchMedia('(pointer:fine) and (min-width:761px)').matches && (
+    {!opening && phase === 'done' && !open && !focus && !boot && !reducedMotion() && (
       <button className="op-back-desk" onClick={() => { setReenter('auto'); setOpening(true); }} aria-label="Go back to the intro screen"><i /><span>BACK TO INTRO</span></button>)}
     <MusicDock open={!!open || opening} compact={compact} />
     <RotateHint />

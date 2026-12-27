@@ -6,6 +6,7 @@ import Media from './Media';
 import { SPOTS } from '../data/spotlightData';
 import { play } from '../utils/sfx';
 import * as M from '../utils/music';
+import { ContactButton } from './Contact';
 import { Snake } from './Intro';
 import '../styles/opening.css';
 
@@ -187,7 +188,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   const goTo = (i) => { hold(); const t = track.current; if (t) t.scrollTo({ left: (N + i) * stepOf(t), behavior: 'smooth' }); };
   const open = (s) => { onPick?.(s); ctl.current.skip?.(); };
   const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
-  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
+  return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (mob && Math.min(innerWidth, innerHeight) >= 600 ? ' tab' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
       <video className="op-reel" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset("/assets/intro/hero.webm")} type="video/webm" /><source src={asset("/assets/intro/hero.mp4")} type="video/mp4" /></video></div>}
@@ -251,6 +252,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <div className="op-enter" ref={enter} style={{ opacity: 0 }}><h2>Enter my portfolio</h2><p>Explore my work, projects and more</p></div>
       <div className="op-fg" ref={fg} aria-hidden="true"><img className="l" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><img className="r" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>
       <MuteBtn />
+      <ContactButton className="op-contact-btn" />
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down"><span>{hintTxt}</span><i /></button>
       
     </>)}

@@ -467,3 +467,23 @@ html.compact .op-mute{display:grid}
   .ow.mob .op-name{font-size:min(5.4vw,12vh)}
 }
 .ab-body p:first-child mark{color:var(--g,#b4d65a)}
+
+/* ===== round 11 ===== */
+.op-contact-btn{display:none}
+html.compact .op-contact-btn{display:grid;position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;width:42px;min-width:0;height:42px;min-height:0;padding:0;place-items:center;border-radius:12px;border:1.5px solid #FF9A2E88;background:#120a06cc;color:#FFD36A;box-shadow:none}
+.op-contact-btn b{display:none}.op-contact-btn span{font-size:18px}
+html.compact .op-back-desk{top:max(12px,env(safe-area-inset-top));padding:5px 12px 6px;font-size:9px}
+/* tablets in landscape: desktop proportions (phone rules were stretching name + pills) */
+@media (pointer:coarse) and (min-width:901px) and (min-height:521px){
+  .op-hero .op-tools{display:flex}.ab-tools{display:none!important}
+  .ow.mob.tab .op-hero{padding:0 7vw 0 0;gap:clamp(6px,1.5vh,16px);height:46vh}
+  .ow.mob.tab .op-name{font-size:clamp(34px,4.3vw,84px);display:block;line-height:1.05}
+  .ow.mob.tab .op-name .op-w:not(:last-child) .op-ch.sp{display:inline}
+  .ow.mob.tab .op-name .op-w{margin:0}
+  .ow.mob.tab .op-role{font-size:clamp(9px,.78vw,13px);letter-spacing:.12em;line-height:1.6}
+  .ow.mob.tab .op-contact{flex-direction:row;align-items:center;width:auto}
+  .ow.mob.tab .op-contact a,.ow.mob.tab .op-contact button{min-height:38px;font-size:12px;padding:0 14px}
+  .ow.mob.tab .op-tools img{width:24px;height:24px}
+  .ow.mob.tab .op-pill{flex-wrap:nowrap;padding:5px 12px;border-radius:99px;max-width:none}
+  .ow.mob.tab .op-tools small{width:auto;text-align:center}
+}
