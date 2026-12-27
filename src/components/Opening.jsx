@@ -24,6 +24,7 @@ const IconCheck = () => <svg className="chk" viewBox="0 0 24 24" aria-hidden="tr
 const IconPhone = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.4 4.2-2 1.3a11 11 0 0 0 5.5 5.5l1.3-2L20 13.4v3A2.6 2.6 0 0 1 17.4 19 14.4 14.4 0 0 1 3 4.6 2.6 2.6 0 0 1 6.6 3z" /></svg>;
 
 // "MAR TORRENTE": every letter is pushed away from the cursor and springs back (a tiny spring simulation, only runs while the pointer is near / letters are still moving).
+const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches;
 function ScatterText({ text, tag: Tag = 'h1', cls = 'op-name', accent = -1 }) {
   const root = useRef();
   useEffect(() => {
@@ -183,10 +184,10 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   const open = (s) => { onPick?.(s); ctl.current.skip?.(); };
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
-    {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={16} size={0.7} alpha={0.55} shooting={false} />
+    {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
       <video className="op-reel" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset("/assets/intro/hero.webm")} type="video/webm" /><source src={asset("/assets/intro/hero.mp4")} type="video/mp4" /></video></div>}
     {active && step === 'hero' && <div className="op-selbg" ref={selbg} aria-hidden="true" style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined} />}
-    {active && step === 'hero' && <div className="op-stars" ref={stars} aria-hidden="true" style={{ opacity: 0 }}><StarField count={15} size={0.75} alpha={0.75} shooting={false} /></div>}
+    {active && step === 'hero' && <div className="op-stars" ref={stars} aria-hidden="true" style={{ opacity: 0 }}><StarField count={COARSE ? 7 : 15} size={0.75} alpha={0.75} shooting={false} /></div>}
     {active && step === 'hero' && <div className="op-bgl" ref={bgl} aria-hidden="true"><img ref={bgi} src={asset('/assets/intro/intro-bg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div>
@@ -215,14 +216,14 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <button type="button" className="sel-arr l" aria-label="Previous project" onClick={() => slide(-1)}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
             {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className="sel-card" onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
-              <span className="sel-img">{s.clip ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="auto" aria-hidden="true" /> : <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} />}
+              <span className="sel-img">{s.clip && !COARSE ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="auto" aria-hidden="true" /> : <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} />}
                 <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></span></button>))}
           </div>
           <button type="button" className="sel-arr r" aria-label="Next project" onClick={() => slide(1)}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
         <div className="sel-dots" role="group" aria-label="Choose a project">{SPOTS.map((s, i) => <button type="button" key={s.key} className={i === ci ? 'on' : ''} aria-label={`Show ${s.title}`} aria-current={i === ci} onClick={() => goTo(i)} />)}</div>
         <div className="sel-tag"><ScatterText text="Art with a purpose." tag="p" cls="op-tagline" accent={3} />
-          <div className="sel-vals"><i aria-hidden="true" /><span>Empathy ✦ Innovation ✦ Wonder</span><i aria-hidden="true" /></div></div>
+          <div className="sel-vals"><i aria-hidden="true" /><span>Innovation ✦ Empathy ✦ Wonder</span><i aria-hidden="true" /></div></div>
       </section>
       <section className="op-about" ref={aboutEl} aria-label="About me">
         <figure className="ab-arch"><svg viewBox="0 0 300 400" role="img" aria-label="Portrait of Mar">
@@ -232,9 +233,9 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <path d="M1.5 398.5V150a148.5 148.5 0 0 1 297 0v248.5z" fill="none" stroke="#E8963C" strokeWidth="3" /></svg></figure>
         <div className="ab-txt">
           <div className="ab-hd"><ScatterText text="Hi, I’m Mar" tag="h2" cls="ab-h" accent={2} /><i aria-hidden="true">✦</i></div><ScatterText text="Digital Entertainment Design Engineer" tag="p" cls="ab-role" />
-          <div className="ab-body"><p>I like biting off more than I can chew, then figuring out how to chew it. Give me a problem I don’t know how to solve yet, and I’m already having fun.</p>
-            <p>I’m a 3D/2D and technical artist drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: art that stays with people, and technology that helps or heals rather than simply impresses.</p>
-            <p>I’ll always be a student. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to listen and learn.</p></div>
+          <div className="ab-body"><p>I like <mark>biting off more than I can chew</mark>, then figuring out how to chew it. Give me a problem I don’t know how to solve yet, and I’m <mark>already having fun</mark>.</p>
+            <p>I’m a <mark>3D/2D and technical artist</mark> drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: <mark>art that stays with people</mark>, and <mark>technology that helps or heals</mark> rather than simply impresses.</p>
+            <p>I’ll <mark>always be a student</mark>. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to <mark>listen and learn</mark>.</p></div>
           <ul className="ab-vals">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></svg><ScatterText text="Innovation" tag="b" cls="ab-vb" /><span>Exploring new ways to create.</span></li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.5C2 7 4.2 4.5 7 4.5c1.9 0 3.4 1 5 3 1.6-2 3.1-3 5-3 2.8 0 5 2.5 4 6C19.5 15.4 12 20 12 20Z" /></svg><ScatterText text="Empathy" tag="b" cls="ab-vb" /><span>Creating with people in mind.</span></li>
@@ -244,7 +245,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <div className="op-enter" ref={enter} style={{ opacity: 0 }}><h2>Enter my portfolio</h2><p>Explore my work, projects and more</p></div>
       <div className="op-fg" ref={fg} aria-hidden="true"><img className="l" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><img className="r" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down"><span>{hintTxt}</span><i /></button>
-      <button className="op-skip" ref={skipB} onClick={() => ctl.current.skip?.()}>SKIP INTRO ›</button>
+      
     </>)}
     {active && <div className={'op-flash' + (flash && !reenter ? ' go' : '')} aria-hidden="true" />}
   </div>);

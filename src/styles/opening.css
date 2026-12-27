@@ -413,3 +413,16 @@ html body .op-wait .dpad,html body .op-wait .snake-score{display:none!important}
 .ow.pt .sel-vals{display:none}
 .ow.pt .op-sel{--cw:min(46vw,196px);padding-bottom:clamp(14px,2.4vh,24px)}
 .ow.pt .sel-tag .op-tagline{font-size:clamp(18px,5.4vw,26px)}
+
+/* ===== round 7 ===== */
+.op-skip{display:none}
+.op-fg img.r{transform:translateX(2.4vw) scale(.5)}
+.ab-body mark{background:none;color:#FF9A2E;font-weight:600}
+.ab-body mark:nth-of-type(even){color:var(--g,#b4d65a)}
+.ab-vals svg{stroke:var(--g,#b4d65a)}
+@media (pointer:coarse){
+  .op-ch,.op-tagline .op-ch,.ab-h .op-ch,.ab-role .op-ch,.ab-vb .op-ch{text-shadow:none}
+  .ab-vals,.sel-card,.sel-all{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .ab-arch{filter:none}
+  .op-bgl img{opacity:.85}
+}

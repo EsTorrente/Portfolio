@@ -276,3 +276,14 @@ html:not(.compact) .win:not(.focus) .side{translate:calc(var(--px,0) * -2.4cqw) 
 /* side panel + its buttons move as ONE piece */
 html:not(.compact) .win:not(.focus) .wl-panel{transform:translate(calc(var(--px,0) * -1.3cqw),calc(var(--py,0) * -.9cqw))}
 html:not(.compact) .win:not(.focus) .side{translate:calc(var(--px,0) * -1.3cqw) calc(var(--py,0) * -.9cqw)}
+
+/* rotate-phone screen, matching the new intro UI */
+.rotate{background:radial-gradient(120% 90% at 50% 30%,#21140d,#050302 80%);gap:16px;color:#FFF3DD;overflow:hidden}
+.rotate::before,.rotate::after{content:"✦";position:absolute;color:#FF9A2E;opacity:.55;animation:selFloat 6s ease-in-out infinite}
+.rotate::before{top:16%;left:14%;font-size:18px}.rotate::after{bottom:18%;right:12%;font-size:26px;animation-delay:-2s;color:#b4d65a}
+.rotate-phone{width:78px;color:#b4d65a;filter:drop-shadow(0 0 14px #b4d65a55)}
+.rotate h2{font:500 clamp(28px,8.5vw,40px)/1.05 var(--zaslia,var(--serif));letter-spacing:.04em;text-transform:uppercase;margin:0}
+.rotate p{font:400 14px/1.6 var(--sans);color:#F4E7D0;opacity:.9;margin:0}
+.rotate-note{border:1px solid #E0B06055;border-style:solid;border-radius:18px;background:#00000066;color:#F4E7D0;font:400 12.5px/1.5 var(--sans)}
+.rotate-note svg{stroke:#b4d65a}
+.rotate button{border:0;border-radius:999px;background:linear-gradient(90deg,var(--o2),var(--y));color:#2a1405;font:700 12px var(--mono);letter-spacing:.18em;min-height:48px;padding:0 28px;box-shadow:0 6px 22px #ff8c1840}

@@ -21,13 +21,13 @@ export default function StarField({ count, size = 1, alpha = 1, shooting = true 
     const N = count ?? (coarse ? 24 : 52), R = coarse ? 120 : 170, stars = [], sparks = [], shoots = [];
     const mk = () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.14, vy: -0.03 - Math.random() * 0.14, s: (8 + Math.random() * 14) * size, a: Math.random() * 6.28, f: 0.8 + Math.random() * 1.6, c: (Math.random() * sp.length) | 0, px: 0, py: 0 });
     const spark = (px, py) => sparks.length < 36 && sparks.push({ x: px, y: py, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3 - 0.1, t: 0, s: 3 + Math.random() * 3, c: (Math.random() * sp.length) | 0, q: 0.4 }); // trail = a few tiny, faint sparks
-    const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); w = el.offsetWidth || 1; h = el.offsetHeight || 1; /* layout size: unaffected by the opening's scaled/zoomed desktop */ el.width = w * dpr; el.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); while (stars.length < N) stars.push(mk()); };
+    const fit = () => { dpr = Math.min(coarse ? 1.25 : 2, devicePixelRatio || 1); w = el.offsetWidth || 1; h = el.offsetHeight || 1; /* layout size: unaffected by the opening's scaled/zoomed desktop */ el.width = w * dpr; el.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); while (stars.length < N) stars.push(mk()); };
     const loc = (e) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) * (w / (r.width || 1)), (e.clientY - r.top) * (h / (r.height || 1))]; }; // pointer → canvas coordinates, even when the page is scaled
     const move = (e) => { [mx, my] = loc(e);
       if (Math.hypot(mx - lx, my - ly) > 34 && mx > 0 && my > 0 && mx < w && my < h) { spark(mx, my); lx = mx; ly = my; } };
     const down = (e) => { const [bx, by] = loc(e); if (bx < 0 || by < 0 || bx > w || by > h) return;
-      for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.28 + Math.random() * 0.4, v = 1.2 + Math.random() * 2.2; sparks.length < 120 && sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, s: 6 + Math.random() * 9, c: (Math.random() * sp.length) | 0 }); }
-      for (const s of stars) { const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const f = (1 - d / (R * 2)) * 7; s.px += (dx / d) * f; s.py += (dy / d) * f; } } }; // shockwave
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + Math.random() * 0.6, v = 0.6 + Math.random() * 1.1; sparks.length < 60 && sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, q: 0.45, s: 3 + Math.random() * 4, c: (Math.random() * sp.length) | 0 }); }
+      for (const s of stars) { const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const f = (1 - d / (R * 2)) * 2.5; s.px += (dx / d) * f; s.py += (dy / d) * f; } } }; // shockwave
     const leave = () => { mx = my = -999; };
     const frame = (t) => { raf = requestAnimationFrame(frame); const dt = Math.min(48, t - last) / 16.67; last = t; x.clearRect(0, 0, w, h);
       if (shooting && t > nextShoot) { nextShoot = t + 5000 + Math.random() * 5000; const a = 0.35 + Math.random() * 0.3; shoots.push({ x: Math.random() * w * 0.7, y: Math.random() * h * 0.35, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, t: 0 }); }
