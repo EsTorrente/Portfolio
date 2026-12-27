@@ -123,3 +123,4 @@ html.compact.wideabout .ab-con .cc-list li{grid-template-columns:minmax(0,1fr)}
 /* landscape phones: the close ✕ gets its own gutter so it never sits on the "Write" button */
 @media (max-height:480px){.cs-card{padding-right:68px}.cs-x{right:10px;top:10px}.cs-card:before{display:none}}
 @media (max-height:480px){.cs-card{padding-right:64px}.cs-x{right:8px;top:8px}}
+@media (max-height:600px),(pointer:coarse) and (min-width:481px){.cs .cs-card{padding-right:72px!important}.cs .cs-x{right:10px;top:10px}.cs .cs-card:before{right:70px}}
