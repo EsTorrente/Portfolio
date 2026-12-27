@@ -487,3 +487,10 @@ html.compact .op-back-desk{top:max(12px,env(safe-area-inset-top));padding:5px 12
   .ow.mob.tab .op-pill{flex-wrap:nowrap;padding:5px 12px;border-radius:99px;max-width:none}
   .ow.mob.tab .op-tools small{width:auto;text-align:center}
 }
+
+/* round 12: contact lives in the ✉ button on touch devices → no pills under the name */
+.ow.mob .op-contact{display:none}
+.ow.mob.tab:not(.pt) .op-hero{height:48vh}
+.op-contact-btn span,.contact-btn span{display:inline-grid;place-items:center}
+.op-contact-btn svg{width:22px;height:22px}
+.ow.pt .op-hero{inset:27vh 0 auto 0;height:26vh;justify-content:center;padding-bottom:0}

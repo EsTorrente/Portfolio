@@ -53,7 +53,7 @@ const useOpen = () => { const [v, s] = useState(isOpen); useEffect(() => { subs.
 
 export function ContactButton({ className = '', label = 'Contact me' }) {
   const open = useOpen();
-  return <button type="button" className={'contact-btn ' + className} data-sfx="tick" aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={() => set(true)}><span aria-hidden="true">✉</span><b>CONTACT</b></button>;
+  return <button type="button" className={'contact-btn ' + className} data-sfx="tick" aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={() => set(true)}><span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M4 8l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span><b>CONTACT</b></button>;
 }
 
 export function ContactSheet() {
