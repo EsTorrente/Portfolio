@@ -315,3 +315,4 @@ html.compact:not(.portrait):not(.tablet):not(.wideabout) .ab-bio .ab-bio-in{padd
 html.compact:not(.portrait):not(.tablet):not(.wideabout) .ab-sheet .paper>h3{margin-top:14px;font-size:12px}
 html.compact:not(.portrait):not(.tablet):not(.wideabout) .ab-con .cc-name{font-size:16px!important}
 html.compact:not(.portrait):not(.tablet):not(.wideabout) .ab-sheet>.ab-fig{z-index:3}
+html.compact:not(.portrait):not(.tablet):not(.wideabout) .ab-fig .ab-note-m{font-size:12px;left:50%;top:72%;width:46%;height:18%;line-height:1.05}

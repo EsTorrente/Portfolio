@@ -466,3 +466,4 @@ html.compact .op-mute{display:grid}
   .ow.mob .op-brand{width:min(100%,27vw)}
   .ow.mob .op-name{font-size:min(5.4vw,12vh)}
 }
+.ab-body p:first-child mark{color:var(--g,#b4d65a)}
