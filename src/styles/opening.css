@@ -426,3 +426,30 @@ html body .op-wait .dpad,html body .op-wait .snake-score{display:none!important}
   .ab-arch{filter:none}
   .op-bgl img{opacity:.85}
 }
+
+/* ===== round 8 ===== */
+.ab-tools{display:none}
+.op-mute{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:40;width:42px;height:42px;place-items:center;border-radius:50%;border:1.5px solid #FF9A2E88;background:#120a06cc;color:#FFD36A;cursor:pointer;padding:0}
+.op-mute svg{width:20px;height:20px}
+html.compact .op-mute{display:grid}
+.op-mute[aria-pressed=true]{color:#a98a63;border-color:#a98a6355}
+.ab-body mark{font-weight:600}
+/* phones: the tools pill lives in the About section (no room beside the name) and the title stays under the name */
+@media (pointer:coarse) and (max-width:900px),(pointer:coarse) and (max-height:520px){
+  .op-hero .op-tools{display:none}
+  .ab-tools{display:flex;flex-direction:column;margin-top:clamp(10px,2vh,18px);align-items:center;gap:10px;width:100%}
+  .ab-tools small{width:min(300px,76vw)}
+  .ow.mob .ab-tools{display:flex}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .ow.mob .op-role{display:block;font-size:9px;letter-spacing:.1em;line-height:1.5;text-align:center;max-width:100%}
+  .ow.mob .op-hero{height:54vh;gap:6px}
+  .ow.mob .op-contact{display:flex;flex-direction:row;gap:5px}.ow.mob .op-contact a,.ow.mob .op-contact button{min-height:30px;padding:4px 9px;font-size:9px}
+  .ow.mob .ab-tools{display:flex;margin-top:8px}.ow.mob .ab-tools .op-pill{padding:4px 10px}.ow.mob .ab-tools img{width:22px;height:22px}.ow.mob .ab-tools small{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .ow.mob .op-contact{display:none}
+  .ow.mob .op-hero{height:46vh;justify-content:center}
+}
+.op-hero .op-tools{display:none}
+@media (pointer:fine) and (min-width:901px){.op-hero .op-tools{display:flex}.ab-tools{display:none!important}}

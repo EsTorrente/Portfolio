@@ -287,3 +287,17 @@ html:not(.compact) .win:not(.focus) .side{translate:calc(var(--px,0) * -1.3cqw) 
 .rotate-note{border:1px solid #E0B06055;border-style:solid;border-radius:18px;background:#00000066;color:#F4E7D0;font:400 12.5px/1.5 var(--sans)}
 .rotate-note svg{stroke:#b4d65a}
 .rotate button{border:0;border-radius:999px;background:linear-gradient(90deg,var(--o2),var(--y));color:#2a1405;font:700 12px var(--mono);letter-spacing:.18em;min-height:48px;padding:0 28px;box-shadow:0 6px 22px #ff8c1840}
+
+/* ===== round 8 · About: photo sticker sits ABOVE the painted bio card (no cut) ===== */
+html:is(:not(.compact),.wideabout) .ab-fig{display:block;position:absolute;left:1.45%;top:1.6%;width:28.1%;z-index:2;margin:0;pointer-events:none;overflow:visible;clip-path:polygon(0 0,92.5% 0,92.5% 66%,100% 66%,100% 100%,0 100%)}
+html:is(:not(.compact),.wideabout) .ab-note{z-index:3}
+/* phones in portrait: smaller photo, calmer type */
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet{font-size:13px;gap:10px}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet>.ab-fig{width:min(58%,240px)!important;margin:0 auto}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-bio-in p,html.compact.portrait:not(.tablet):not(.wideabout) .ab-bio-in li{font-size:12.5px!important;line-height:1.5!important}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-bio-in h3{font-size:12px}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet .paper>:not(.pp){margin-left:clamp(16px,5.5cqw,24px);margin-right:clamp(16px,5.5cqw,24px)}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-bio .ab-bio-in{padding:18px clamp(16px,5.5cqw,24px) 26px;margin:0!important}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet .paper>h3{margin-top:18px}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet .paper p,html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet .paper li{font-size:12.5px}
+html.compact.portrait:not(.tablet):not(.wideabout) .ab-sheet .paper>:last-child{margin-bottom:20px}

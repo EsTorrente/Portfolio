@@ -5,6 +5,7 @@ import { asset } from '../utils/assets';
 import Media from './Media';
 import { SPOTS } from '../data/spotlightData';
 import { play } from '../utils/sfx';
+import * as M from '../utils/music';
 import { Snake } from './Intro';
 import '../styles/opening.css';
 
@@ -24,6 +25,8 @@ const IconCheck = () => <svg className="chk" viewBox="0 0 24 24" aria-hidden="tr
 const IconPhone = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.4 4.2-2 1.3a11 11 0 0 0 5.5 5.5l1.3-2L20 13.4v3A2.6 2.6 0 0 1 17.4 19 14.4 14.4 0 0 1 3 4.6 2.6 2.6 0 0 1 6.6 3z" /></svg>;
 
 // "MAR TORRENTE": every letter is pushed away from the cursor and springs back (a tiny spring simulation, only runs while the pointer is near / letters are still moving).
+function MuteBtn() { const [m, setM] = useState(M.getState().muted); useEffect(() => M.subscribe((st) => setM(st.muted)), []);
+  return <button type="button" className="op-mute" aria-pressed={m} aria-label={m ? 'Unmute music' : 'Mute music'} data-sfx="tick" onClick={() => M.setMuted(!m)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor" />{m ? <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />}</svg></button>; }
 const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches;
 function ScatterText({ text, tag: Tag = 'h1', cls = 'op-name', accent = -1 }) {
   const root = useRef();
@@ -157,6 +160,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       if (hint.current) { const dist = Math.min(Math.abs(P - 1), Math.abs(P - 2)), o = (1 - smooth(dist / 0.22)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
         if (back.current) { const o2 = smooth((P - 1.85) / 0.15) * (1 - smooth(S.d / 0.08)); back.current.style.opacity = o2.toFixed(3); back.current.style.pointerEvents = o2 > 0.5 ? 'auto' : 'none'; }
         const w = S.want && !loadedRef.current; if (w !== waitS) { waitS = w; setWait(w); } const ld = !loadedRef.current ? `LOADING ${Math.round(pctRef.current * 100)}% · ` : '';
+        { const st = Math.round(P); if (S.st !== undefined && st !== S.st && loadedRef.current) play(st > S.st ? 'open' : 'close'); S.st = st; }
         const t = w ? `LOADING ${Math.round(pctRef.current * 100)}%` : S.T === 2 ? ld + (mob ? 'SWIPE UP TO ENTER' : 'SCROLL TO ENTER') : (mob ? 'SWIPE UP' : 'SCROLL'); if (t !== txt) { txt = t; setHintTxt(t); } }
       if (S.dT >= 1 && S.d >= 0.995 && S.armed && !S.done) { S.done = true; cancelAnimationFrame(raf); ['.ow-win', '.ow-clip', '.ow-desk'].forEach((q) => { const n = document.querySelector(q); if (n) n.style.cssText = ''; }); onDone(); } };
     const tick = (now) => { const dt = Math.min(64, now - S.last); S.last = now; render(now, dt); if (!S.done) raf = requestAnimationFrame(tick); };
@@ -182,6 +186,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   const onTrack = () => { const t = track.current; if (!t) return; const st = stepOf(t), i = Math.round((t.scrollLeft - st * N) / st); setCi(((i % N) + N) % N); };
   const goTo = (i) => { hold(); const t = track.current; if (t) t.scrollTo({ left: (N + i) * stepOf(t), behavior: 'smooth' }); };
   const open = (s) => { onPick?.(s); ctl.current.skip?.(); };
+  const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
@@ -207,7 +212,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <CopyChip value={C.email} Icon={IconMail} label={C.email} kind="email address" />
           <CopyChip value={C.phone} Icon={IconPhone} label={C.phone} kind="phone number" />
         </nav>
-        <div className="op-tools" aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>
+        {toolsEl("op-tools")}
       </section>
       <section className="op-sel" ref={sel} aria-label="Selected work">
         <header className="sel-head"><div className="sel-hl"><h2><i>✦</i>Selected work<span className="sel-line" aria-hidden="true" /></h2><p>A selection of my recent projects</p></div>
@@ -233,17 +238,19 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <path d="M1.5 398.5V150a148.5 148.5 0 0 1 297 0v248.5z" fill="none" stroke="#E8963C" strokeWidth="3" /></svg></figure>
         <div className="ab-txt">
           <div className="ab-hd"><ScatterText text="Hi, I’m Mar" tag="h2" cls="ab-h" accent={2} /><i aria-hidden="true">✦</i></div><ScatterText text="Digital Entertainment Design Engineer" tag="p" cls="ab-role" />
-          <div className="ab-body"><p>I like <mark>biting off more than I can chew</mark>, then figuring out how to chew it. Give me a problem I don’t know how to solve yet, and I’m <mark>already having fun</mark>.</p>
+          <div className="ab-body"><p>I like biting off more than I can chew, then <mark>figuring out how to chew it</mark>. Give me a problem I don’t know how to solve yet, and I’m already having fun.</p>
             <p>I’m a <mark>3D/2D and technical artist</mark> drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: <mark>art that stays with people</mark>, and <mark>technology that helps or heals</mark> rather than simply impresses.</p>
-            <p>I’ll <mark>always be a student</mark>. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to <mark>listen and learn</mark>.</p></div>
+            <p>I’ll always be a student. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to <mark>listen and learn</mark>.</p></div>
           <ul className="ab-vals">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></svg><ScatterText text="Innovation" tag="b" cls="ab-vb" /><span>Exploring new ways to create.</span></li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.5C2 7 4.2 4.5 7 4.5c1.9 0 3.4 1 5 3 1.6-2 3.1-3 5-3 2.8 0 5 2.5 4 6C19.5 15.4 12 20 12 20Z" /></svg><ScatterText text="Empathy" tag="b" cls="ab-vb" /><span>Creating with people in mind.</span></li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.600 4.400L16 9l-4.400 1.600L10 15l-1.600-4.400L4 9l4.400-1.600Zm8 9 .9 2.100L21 15l-2.100.9L18 18l-.9-2.100L15 15l2.100-.9Z" /></svg><ScatterText text="Wonder" tag="b" cls="ab-vb" /><span>Finding magic in the smallest things.</span></li></ul>
+          {toolsEl("op-tools ab-tools")}
         </div>
       </section>
       <div className="op-enter" ref={enter} style={{ opacity: 0 }}><h2>Enter my portfolio</h2><p>Explore my work, projects and more</p></div>
       <div className="op-fg" ref={fg} aria-hidden="true"><img className="l" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><img className="r" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>
+      <MuteBtn />
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down"><span>{hintTxt}</span><i /></button>
       
     </>)}

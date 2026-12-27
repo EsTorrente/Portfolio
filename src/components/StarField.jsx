@@ -25,7 +25,7 @@ export default function StarField({ count, size = 1, alpha = 1, shooting = true 
     const loc = (e) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) * (w / (r.width || 1)), (e.clientY - r.top) * (h / (r.height || 1))]; }; // pointer → canvas coordinates, even when the page is scaled
     const move = (e) => { [mx, my] = loc(e);
       if (Math.hypot(mx - lx, my - ly) > 34 && mx > 0 && my > 0 && mx < w && my < h) { spark(mx, my); lx = mx; ly = my; } };
-    const down = (e) => { const [bx, by] = loc(e); if (bx < 0 || by < 0 || bx > w || by > h) return;
+    const down = (e) => { if (coarse) return; const [bx, by] = loc(e); if (bx < 0 || by < 0 || bx > w || by > h) return;
       for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + Math.random() * 0.6, v = 0.6 + Math.random() * 1.1; sparks.length < 60 && sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, q: 0.45, s: 3 + Math.random() * 4, c: (Math.random() * sp.length) | 0 }); }
       for (const s of stars) { const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const f = (1 - d / (R * 2)) * 2.5; s.px += (dx / d) * f; s.py += (dy / d) * f; } } }; // shockwave
     const leave = () => { mx = my = -999; };

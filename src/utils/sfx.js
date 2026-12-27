@@ -48,5 +48,5 @@ export function initSfx() { let el = null;
   const unlock = () => ac();
   const over = (e) => { if (!matchMedia('(hover:hover)').matches) return; const b = e.target.closest?.('button,a'); if (b !== el) { el = b; const n = performance.now(); if (b && n - last > 70) { last = n; play('hover'); } } };
   const click = (e) => { const b = e.target.closest?.('button,a'); if (!b) return; const s = b.dataset.sfx; if (s !== 'none') play(s || 'click'); };
-  addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true); addEventListener('pointerover', over, true); addEventListener('click', click, true);
-  return () => { removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true); removeEventListener('pointerover', over, true); removeEventListener('click', click, true); }; }
+  addEventListener('pointerdown', unlock, true); addEventListener('touchend', unlock, true); addEventListener('keydown', unlock, true); addEventListener('pointerover', over, true); addEventListener('click', click, true);
+  return () => { removeEventListener('pointerdown', unlock, true); removeEventListener('touchend', unlock, true); removeEventListener('keydown', unlock, true); removeEventListener('pointerover', over, true); removeEventListener('click', click, true); }; }
