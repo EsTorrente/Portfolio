@@ -453,3 +453,16 @@ html.compact .op-mute{display:grid}
 }
 .op-hero .op-tools{display:none}
 @media (pointer:fine) and (min-width:901px){.op-hero .op-tools{display:flex}.ab-tools{display:none!important}}
+
+/* ===== round 9 · landscape phones: name block centred between video edge, right edge, top and carousel ===== */
+@media (max-height:520px) and (orientation:landscape){
+  .ow.mob .op-hero{inset:0 0 auto auto;width:46vw;height:49vh;padding:0 7vw 0 2vw;justify-content:center;gap:1.4vh}
+  .ow.mob .op-name{font-size:min(4.6vw,11.5vh)}
+  .ow.mob .op-brand{width:auto}
+  .ow.mob .op-role{font-size:min(1.05vw,2.6vh);line-height:1.6}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .ow.mob .op-hero{width:42vw;padding:0 5vw 0 0}
+  .ow.mob .op-brand{width:min(100%,27vw)}
+  .ow.mob .op-name{font-size:min(5.4vw,12vh)}
+}
