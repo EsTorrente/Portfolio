@@ -535,7 +535,9 @@ html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right)
 .ow.pt .op-sel{padding-bottom:clamp(34px,5vh,50px)}
 
 /* ===== round 19: best-work star, phone header ===== */
-.sel-star{display:inline-block;width:.8em;height:.8em;margin-left:.4em;vertical-align:.05em;fill:#FFD36A;filter:drop-shadow(0 0 5px #FFB52E);flex:none}
+.sel-img .sel-star{position:absolute;z-index:3;right:12px;top:10px;width:26px;height:26px;fill:#FFD36A;filter:drop-shadow(0 0 6px #FFB52E);animation:starPulse 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes starPulse{0%,100%{transform:scale(.88) rotate(0);opacity:.8;filter:drop-shadow(0 0 4px #FFB52E88)}50%{transform:scale(1.12) rotate(10deg);opacity:1;filter:drop-shadow(0 0 10px #FFB52E)}}
+@media (prefers-reduced-motion:reduce){.sel-img .sel-star{animation:none}}
 @media (hover:none){.op-tool:not(.on):hover::after,.op-tool:not(.on):focus::after,.op-tool:not(.on):hover::before,.op-tool:not(.on):focus::before{opacity:0}}
 .ow.pt .sel-head{align-items:center}.ow.pt .sel-hl h2{white-space:nowrap;font-size:clamp(20px,5.6vw,24px)}.ow.pt .sel-hl h2 .sel-line{display:none}
 .ow.pt .sel-all{margin-top:0}.ow.pt .sel-car{margin-top:0}
