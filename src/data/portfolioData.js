@@ -170,9 +170,9 @@ const awardList = [
   ['2026', 'Excellence in Visual Design', `${UPB} · May 2026`, 'EXCELLENCE', "Awarded to Platillo for its visual development, stylized rendering, and cohesive artistic direction."],
   ['2026', 'Best DEX Project (2026\u201101)', `${UPB} · May 2026`, 'BEST DEX', "Awarded to Platillo as the best project produced within the DEX program during the 2026-1 semester."],
   ['2026', 'Outstanding Student, IDED 2026', `${UPB} · 2026`, 'OUTSTANDING', "Recognized as the most outstanding student within the Ingeniería en Diseño de Entretenimiento Digital program in 2026."],
-  ['2027', 'Best Animation (DEX 2027\u201102)', `${UPB} · DEX 2027\u201102`, 'BEST ANIMATION', "Awarded to Vacío as the best animation produced within the DEX program during the 2027-02 semester."],
-  ['2027', 'Excellence in Visual Design (DEX 2027\u201102)', `${UPB} · DEX 2027\u201102`, 'EXCELLENCE', "Awarded to Vacío for its visual design within the DEX program during the 2027-02 semester."],
-  ['2027', 'Best Project, Taller 6 Animación (DEX 2027\u201102)', `${UPB} · DEX 2027\u201102`, 'BEST PROJECT', "Awarded to Vacío as the best project of Taller 6 Animación within the DEX program during the 2027-02 semester."],
+  ['2026', 'Best Animation (DEX 2026\u201102)', `${UPB} · DEX 2026\u201102`, 'BEST ANIMATION', "Awarded to Vacío as the best animation produced within the DEX program during the 2027-02 semester."],
+  ['2026', 'Excellence in Visual Design (DEX 2026\u201102)', `${UPB} · DEX 2026\u201102`, 'EXCELLENCE', "Awarded to Vacío for its visual design within the DEX program during the 2027-02 semester."],
+  ['2026', 'Best Project, Taller 6 Animación (DEX 2026\u201102)', `${UPB} · DEX 2026\u201102`, 'BEST PROJECT', "Awarded to Vacío as the best project of Taller 6 Animación within the DEX program during the 2027-02 semester."],
 ].map(([year, title, org, badge, desc], i) => ({ id: `award-${i + 1}`, year, title, organization: org, badge, description: i >= 6 ? desc : `${desc} Issued by: ${ISSUER}.`,
   image: `/assets/awards/award-0${i + 1}.webp` /* optional art in the picture slot; if missing the card's base drawing shows */, certificate: null }));
 export const awards = [6, 7, 8, 9, 5, 4, 3, 2, 1, 0].map((i) => awardList[i]); // Outstanding Student stays first, then the newest, then the rest (ids/images stay tied to each award)

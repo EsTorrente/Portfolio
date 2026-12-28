@@ -78,7 +78,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   loadedRef.current = loaded; const pctRef = useRef(pct); pctRef.current = pct; const [wait, setWait] = useState(false); // wait = the visitor already scrolled in but the desktop is still loading → loading panel + snake in the window
   const pickRef = useRef(onPick); pickRef.current = onPick;
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
-    if (!active) return; const f = new FontFace('Zaslia', `url(${asset('/assets/fonts/zaslia_regular.otf')})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); }, [active]);
+    if (!active) return; const f = new FontFace('Zaslia', `url(${asset('/assets/fonts/Zaslia-Regular.otf')})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); }, [active]);
 
   useEffect(() => { // public/assets/ui/LoadingBG.<ext>: used behind the window; the first extension that exists wins
     if (!active || bgUrl) return; let dead = false; const ex = ['webp', 'jpg', 'png', 'jpeg', 'avif'];

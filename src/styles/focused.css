@@ -79,7 +79,7 @@ html.compact .fw .fw-scroll .card p{display:block;-webkit-line-clamp:unset;overf
 .fw-scroll .sec-intro h3{font-size:max(12px,1.1cqw)}.fw-scroll .sec-intro p{font-size:max(10px,.8cqw);line-height:1.5}
 
 /* ---- the name as a LOGO (loaded font: Righteous) ---- */
-:root{--logo:'Righteous','Archivo Black',Impact,'Arial Black',sans-serif}
+:root{--logo:'Righteous',Impact,'Arial Black',sans-serif}
 .mar-logo{font-family:var(--logo)!important;font-weight:400!important;font-synthesis:none;letter-spacing:.05em!important;color:var(--cr2);text-shadow:.04em .055em 0 #c4540a,.07em .14em .12em #0009}
 .fid h1.mar-logo{letter-spacing:.07em!important}
 

@@ -3,7 +3,10 @@
    Fraunces  → "soft" serif for sub-headings, card titles, award names (warm, a little whimsical, very readable)
    IBM Plex Sans  → paragraphs and descriptions (clear, with a technical feel)
    JetBrains Mono → the 'computer' voice: the opening console, buttons, tags, navigation, small labels
-   Files: public/assets/fonts/ (self-hosted, so they load fast and never depend on Google).  Briqusion is no longer used. */
+   Files: public/assets/fonts/ (self-hosted, so they load fast and never depend on Google).  Caveat (handwriting) and Righteous (logo) are self-hosted too. */
+@font-face{font-family:'Caveat';src:url('/assets/fonts/Caveat-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Caveat';src:url('/assets/fonts/Caveat-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Righteous';src:url('/assets/fonts/Righteous-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Zaslia';src:url('/assets/fonts/Zaslia-Regular.otf') format('opentype');font-weight:400;font-display:swap}
 @font-face{font-family:'Fraunces';src:url('/assets/fonts/Fraunces-Soft.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:'IBM Plex Sans';src:url('/assets/fonts/IBMPlexSans-400.woff2') format('woff2');font-weight:400;font-display:swap}

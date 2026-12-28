@@ -23,7 +23,7 @@
 .op-hero>:nth-child(1){animation-delay:.8s}.op-hero>:nth-child(2){animation-delay:1.05s}.op-hero>:nth-child(3){animation-delay:1.35s}.op-hero>:nth-child(4){animation-delay:1.65s}.op-hero>:nth-child(5){animation-delay:1.95s}
 @keyframes opIn{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .op-logo{width:clamp(84px,10vh,130px);filter:drop-shadow(0 0 22px #ff7a0066)}
-.op-name{font:400 clamp(58px,8.8vw,150px)/.95 'Zaslia','Archivo Black',Georgia,serif;letter-spacing:.07em;color:#FFF3DD;text-shadow:0 0 28px #FF7A0055,0 0 70px #FF7A0033;margin:0}
+.op-name{font:400 clamp(58px,8.8vw,150px)/.95 'Zaslia',Georgia,serif;letter-spacing:.07em;color:#FFF3DD;text-shadow:0 0 28px #FF7A0055,0 0 70px #FF7A0033;margin:0}
 .op-role{font:500 clamp(12px,1.25vw,19px)/1.5 var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#FFD36A;margin:0}.op-role span{color:#FF8C18;margin:0 .5em}
 .op-contact{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1.2vh,14px)}
 .op-contact a,.op-contact button{cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid #FF8C1899;border-radius:99px;background:#2a1608;color:#FFF3DD;font:600 clamp(11px,.95vw,14px) var(--mono,monospace);letter-spacing:.06em;text-decoration:none;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
