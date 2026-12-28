@@ -3,7 +3,7 @@ import StarField from './StarField';
 import { about, site } from '../data/siteData';
 import { asset, LOADING_BG } from '../utils/assets';
 import Media from './Media';
-import { SPOTS, focusSpots } from '../data/spotlightData';
+import { SPOTS, focusSpots, BEST } from '../data/spotlightData';
 import { INTRO, HERO_REEL } from '../data/focusData';
 import PreviewReel from './PreviewReel';
 import { play } from '../utils/sfx';
@@ -241,7 +241,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
             {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "") + (s.notag ? " notag" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
               <SelImg s={s}>
-                <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></SelImg></button>))}
+                {BEST.has(s.project) && <i className="sel-star" aria-hidden="true" title="One of my best">★</i>}<em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></SelImg></button>))}
           </div>
           <button type="button" className="sel-arr r" aria-label="Next project" onClick={() => slide(1)}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
@@ -258,7 +258,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <path d="M1.5 398.5V150a148.5 148.5 0 0 1 297 0v248.5z" fill="none" stroke="#E8963C" strokeWidth="3" /></svg></figure>
         <div className="ab-txt">
           <div className="ab-hd"><ScatterText text="Hi, I’m Mar" tag="h2" cls="ab-h" accent={2} /><i aria-hidden="true">✦</i></div><ScatterText text="Digital Entertainment Design Engineer" tag="p" cls="ab-role" />
-          <div className="ab-body"><p>I like biting off more than I can chew, then <mark>figuring out how to chew it</mark>. Give me a problem I don’t know how to solve yet, and I’m already having fun.</p>
+          <div className="ab-body"><p>I like biting off more than I can chew, then <mark>figuring out how to chew it</mark>. Give me a problem I don’t know how to solve yet, and I’m already having fun!</p>
             {FI ? <p>{FI.about.split(/\[\[|\]\]/).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</p> : <p>I’m a <mark>3D/2D and technical artist</mark> drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: <mark>art that stays with people</mark>, and <mark>technology that helps or heals</mark> rather than simply impresses.</p>}
             <p>I’ll always be a student. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to <mark>listen and learn</mark>.</p></div>
           <ul className="ab-vals">

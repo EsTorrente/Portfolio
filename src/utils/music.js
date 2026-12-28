@@ -1,8 +1,8 @@
 import { asset } from './assets';
 // Background-music engine (one <audio> element shared by the whole site).
-// Files: public/assets/audio/song-01 … song-04 (.mp3 / .m4a / .ogg / .wav). Missing songs are skipped.
+// Files: public/assets/audio/song-01 … song-06 (.mp3 only). Missing songs are skipped.
 // duck(token) / release(token): fades the music out and pauses it while a video plays, then resumes and fades back in.
-const MAX_SONGS = 99, MAX_GAP = 2, EXTS = ['mp3', 'm4a', 'ogg', 'wav']; // drop song-05, song-06 … into public/assets/audio and they join the playlist by themselves (up to song-99; a gap of 2 missing numbers is tolerated)
+const MAX_SONGS = 6, MAX_GAP = 2, EXTS = ['mp3']; // ✏️ song-01.mp3 … song-06.mp3 in public/assets/audio (mp3 only). For more songs raise MAX_SONGS (a gap of 2 missing numbers is tolerated)
 export const FADE_OUT_MS = 1800, FADE_IN_MS = 2200;
 const audio = typeof Audio !== 'undefined' ? new Audio() : null; if (audio) audio.preload = 'auto';
 let initP = null, muted = false, tracks = [], idx = 0, want = false, wasPlaying = false, raf = 0, started = false; const ducks = new Set(), subs = new Set();

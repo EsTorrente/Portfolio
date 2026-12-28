@@ -533,3 +533,8 @@ html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right)
 @keyframes opBobD{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.op-down{animation:none}}
 .ow.pt .op-sel{padding-bottom:clamp(34px,5vh,50px)}
+
+/* ===== round 19: best-work star, phone header ===== */
+.sel-img .sel-star{position:absolute;z-index:3;right:12px;top:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#1b100bcc;border:1px solid #FFD36A;color:#FFD36A;font:400 16px/1 var(--sans);font-style:normal;text-shadow:0 0 8px #FFB52E;box-shadow:0 0 14px #FFB52E66}
+.ow.pt .sel-head{align-items:center}.ow.pt .sel-hl h2{white-space:nowrap;font-size:clamp(20px,5.6vw,24px)}.ow.pt .sel-hl h2 .sel-line{display:none}
+.ow.pt .sel-all{margin-top:0}.ow.pt .sel-car{margin-top:0}
