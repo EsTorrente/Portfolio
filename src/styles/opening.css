@@ -511,3 +511,5 @@ html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right)
 
 /* ===== focused intros ===== */
 .op-bg .op-reel.clickable{pointer-events:auto;cursor:pointer}
+.sel-card.bare .sel-info,.sel-card.bare .sel-img>em{display:none}
+.sel-card.bare .sel-img::after{display:none}

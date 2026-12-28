@@ -224,7 +224,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
         <div className="sel-car">
           <button type="button" className="sel-arr l" aria-label="Previous project" onClick={() => slide(-1)}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
-            {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className="sel-card" onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
+            {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
               <span className="sel-img">{s.clip && !COARSE ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="auto" aria-hidden="true" /> : <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} />}
                 <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></span></button>))}
           </div>
