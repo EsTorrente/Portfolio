@@ -508,3 +508,6 @@ html.compact .op-contact-btn{left:auto;right:max(12px,env(safe-area-inset-right)
 @media (pointer:coarse) and (min-width:901px) and (min-height:521px){
   .ow.mob.tab:not(.pt) .op-hero{height:42vh;padding:0 5.2vw 0 0;transform:translateY(-3vh)}
 }
+
+/* ===== focused intros ===== */
+.op-bg .op-reel.clickable{pointer-events:auto;cursor:pointer}

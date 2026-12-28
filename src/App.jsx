@@ -15,7 +15,7 @@ import { ContactSheet } from './components/Contact';
 import { spot, setSpot } from './utils/spotlight';
 import PreviewReel, { PREVIEWS, seenPreview } from './components/PreviewReel';
 import FocusedWindow from './components/FocusedWindow';
-import { FOCUS, parseRoute, routeHash } from './data/focusData';
+import { FOCUS, INTRO, parseRoute, routeHash } from './data/focusData';
 import { canFullscreen, enterFullscreen } from './utils/fullscreen';
 import * as M from './utils/music';
 // If the browser blocks autoplay, the intro waits for ONE click/tap ("click to enter") so the music can start by itself afterwards. Set to false to never wait.
@@ -48,7 +48,7 @@ function useLayoutClass() {
 }
 
 export default function App() {
-  const [open, setOpen] = useState(fromHash()), [focus, setFocus] = useState(route().focus), [origin, setOrigin] = useState(null);
+  const [open, setOpen] = useState(fromHash()), [focus, setFocus] = useState(route().focus), [fi, setFi] = useState(route().intro || route().focus || null), [origin, setOrigin] = useState(null);
   const [boot, setBoot] = useState(false); // the little "boot-up" terminal scene that plays once, right after the loading screen (components/Boot.jsx)
   const [phase, setPhase] = useState(reducedMotion() || (fromHash() && !route().focus) ? 'done' : 'intro'); // intro → reveal → done (a focused link still shows the loading screen, but never the boot story)
   // NEW desktop opening (console → flash → intro → scroll into the real desktop). Only on a desktop-class screen, for the plain portfolio link (no #/section, no focused version, no reduced motion).
@@ -62,7 +62,7 @@ export default function App() {
   // wait for a click if the browser blocked the music, or if the visitor is mid-snake-game (so it never yanks the screen away)
   const needClick = gamePlayed || (WAIT_FOR_CLICK_IF_MUSIC_BLOCKED && music.tracks.length > 0 && !music.playing && !music.muted);
   useEffect(() => { if (phase === 'intro' && minTime && loaded && !needClick && !opening) setPhase('reveal'); }, [phase, minTime, loaded, needClick, opening]);
-  useEffect(() => { const h = () => { const r = route(); setOpen(r.id); setFocus(r.focus); if (!r.id) setOrigin(null); }; addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
+  useEffect(() => { const h = () => { const r = route(); setOpen(r.id); setFocus(r.focus); setFi(r.intro || r.focus || null); if (!r.id) setOrigin(null); if (r.intro) { setSpot(null); setReenter('auto'); setOpening(true); } }; addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
   // Scroll UP on the plain desktop (no window / pop-up / game open) → the opening plays backwards: out of the window and back to the intro. Desktop-class screens only.
   useEffect(() => { if (opening || phase !== 'done' || open || focus || boot || reducedMotion() || !matchMedia('(pointer:fine) and (min-width:761px)').matches) return;
     let acc = 0, t = 0; const w = (e) => { if (e.deltaY >= 0) { acc = 0; return; } if (e.target.closest?.('[role="dialog"],.arc,.viewer,.pv')) return; const n = performance.now(); if (n - t > 500) acc = 0; t = n; acc += e.deltaY; if (acc < -160) { acc = 0; setReenter(true); setOpening(true); } };
@@ -85,14 +85,14 @@ export default function App() {
     const click = (e) => { if (armed && ph() !== 'intro' && performance.now() - armed < 1500) { e.stopImmediatePropagation(); e.preventDefault(); } armed = 0; };
     addEventListener('pointerdown', down, true); addEventListener('click', click, true); return () => { removeEventListener('pointerdown', down, true); removeEventListener('click', click, true); }; }, []);
   useEffect(() => initSfx(), []);
-  const openSec = useCallback((id, rect) => { if (rect) play('open'), setOrigin(rect); location.hash = routeHash(focus, id); }, [focus]);
-  const toIntro = useCallback(() => { if (focus) return; setSpot(null); setOpen(null); setOrigin(null); history.pushState('', document.title, location.pathname + location.search); setReenter('auto'); setOpening(true); }, [focus]);
+  const openSec = useCallback((id, rect, general) => { if (rect) play('open'), setOrigin(rect); location.hash = routeHash(general ? focus : (focus || fi), id); }, [focus, fi]);
+  const toIntro = useCallback(() => { if (focus) { if (INTRO[focus]) location.hash = '/' + focus + '/focused'; return; } setSpot(null); setOpen(null); setOrigin(null); history.pushState('', document.title, location.pathname + location.search); setReenter('auto'); setOpening(true); }, [focus]);
   useEffect(() => { addEventListener('mar:intro', toIntro); return () => removeEventListener('mar:intro', toIntro); }, [toIntro]);
   const closed = useCallback(() => { setSpot(null); history.pushState('', document.title, location.pathname + location.search); setOpen(null); setOrigin(null); }, []);
   return (<>
-    <Opening active={opening} reenter={reenter} loaded={loaded} pct={pct} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
+    <Opening active={opening} focus={fi && INTRO[fi] ? fi : null} reenter={reenter} loaded={loaded} pct={pct} onPick={setSpot} onDone={() => { setOpening(false); setReenter(false); setPhase('done');
       const s = spot.section; if (s) requestAnimationFrame(() => requestAnimationFrame(() => openSec(s, document.querySelector(`.icon[data-id="${s}"] img`)?.getBoundingClientRect()))); }}>
-      <Desktop openId={open} onOpen={openSec} ready={phase !== 'intro' || opening} introDone={phase === 'done'} />
+      <Desktop openId={open} onOpen={(id, rect) => openSec(id, rect, true)} ready={phase !== 'intro' || opening} introDone={phase === 'done'} />
     </Opening>
     {open && !focus && <PortfolioWindow key="win" id={open} origin={origin} onReel={PREVIEWS[open] ? () => setPreview(open) : undefined} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />}
     {open && focus && phase !== 'intro' && (stage ? <FocusedWindow key="fwin" id={open} focusId={focus} onNav={(id) => openSec(id)} /> : <PortfolioWindow key="win" id={open} focus={focus} onNav={(id) => { setOrigin(null); openSec(id); }} onClosed={closed} />)}

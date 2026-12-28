@@ -3,7 +3,9 @@ import StarField from './StarField';
 import { about, site } from '../data/siteData';
 import { asset } from '../utils/assets';
 import Media from './Media';
-import { SPOTS } from '../data/spotlightData';
+import { SPOTS, focusSpots } from '../data/spotlightData';
+import { INTRO, HERO_REEL } from '../data/focusData';
+import PreviewReel from './PreviewReel';
 import { play } from '../utils/sfx';
 import * as M from '../utils/music';
 import { ContactButton } from './Contact';
@@ -65,7 +67,8 @@ function CopyChip({ value, Icon, label, kind }) {
   </>);
 }
 
-export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPick, children }) {
+export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPick, focus = null, children }) {
+  const FI = focus && INTRO[focus] ? INTRO[focus] : null, LIST = FI ? focusSpots(focus) : SPOTS, reelBase = FI && HERO_REEL[focus], [reelOpen, setReelOpen] = useState(false);
   const [step, setStep] = useState('console'), [typed, setTyped] = useState(0), [flash, setFlash] = useState(false), [hintTxt, setHintTxt] = useState('SCROLL'), [bgUrl, setBgUrl] = useState(null);
   const [ci, setCi] = useState(0);
   const [mob] = useState(() => !matchMedia('(pointer:fine) and (min-width:761px)').matches);
@@ -170,7 +173,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
     return () => { cancelAnimationFrame(raf); setWait(false); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
-  const N = SPOTS.length, LOOP = [...SPOTS, ...SPOTS, ...SPOTS], auto = useRef({ pause: 0 });
+  const N = LIST.length, LOOP = [...LIST, ...LIST, ...LIST], auto = useRef({ pause: 0 });
   const stepOf = (t) => { const c = t.querySelector('.sel-card'); return c ? c.offsetWidth + parseFloat(getComputedStyle(t).columnGap || 16) : 300; };
   useEffect(() => { // the carousel drifts slowly by itself and loops endlessly (3 copies of the list; the scroll position is wrapped back into the middle copy)
     if (!active || step !== 'hero') return; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf = 0, last = 0, pos = -1;
@@ -191,7 +194,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (mob && Math.min(innerWidth, innerHeight) >= 600 ? ' tab' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
-      <video className="op-reel" autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset("/assets/intro/hero.webm")} type="video/webm" /><source src={asset("/assets/intro/hero.mp4")} type="video/mp4" /></video></div>}
+      <video className={"op-reel" + (reelBase ? " clickable" : "")} key={reelBase || "hero"} onClick={reelBase ? () => setReelOpen(true) : undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset(reelBase ? reelBase + ".webm" : "/assets/intro/hero.webm")} type="video/webm" />{!reelBase && <source src={asset("/assets/intro/hero.mp4")} type="video/mp4" />}</video></div>}
     {active && step === 'hero' && <div className="op-selbg" ref={selbg} aria-hidden="true" style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined} />}
     {active && step === 'hero' && <div className="op-stars" ref={stars} aria-hidden="true" style={{ opacity: 0 }}><StarField count={COARSE ? 7 : 15} size={0.75} alpha={0.75} shooting={false} /></div>}
     {active && step === 'hero' && <div className="op-bgl" ref={bgl} aria-hidden="true"><img ref={bgi} src={asset('/assets/intro/intro-bg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>}
@@ -207,7 +210,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <section className="op-hero" ref={hero} aria-label={`${site.name} — introduction`}>
         <div className="op-brand" aria-hidden="true"><i /><img className="op-logo" src={asset('/assets/intro/color-logo.webp')} alt="" draggable="false" /><i /></div>
         <ScatterText text={site.name} />
-        <p className="op-role">Digital Entertainment Design Engineer <span>✦</span> 3D/2D Generalist</p>
+        <p className="op-role">Digital Entertainment Design Engineer <span>✦</span> {FI ? FI.label : "3D/2D Generalist"}</p>
         <nav className="op-contact" aria-label="Contact">
           <a href={C.linkedin} target="_blank" rel="noreferrer"><IconIn />LinkedIn</a>
           <CopyChip value={C.email} Icon={IconMail} label={C.email} kind="email address" />
@@ -216,8 +219,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
         {toolsEl("op-tools")}
       </section>
       <section className="op-sel" ref={sel} aria-label="Selected work">
-        <header className="sel-head"><div className="sel-hl"><h2><i>✦</i>Selected work<span className="sel-line" aria-hidden="true" /></h2><p>A selection of my recent projects</p></div>
-          <button type="button" className="sel-all" onClick={() => open({ section: 'projects', project: null, key: 'all' })}>View all projects<span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></button></header>
+        <header className="sel-head"><div className="sel-hl"><h2><i>✦</i>Selected work<span className="sel-line" aria-hidden="true" /></h2><p>{FI ? FI.sub : 'A selection of my recent projects'}</p></div>
+          <button type="button" className="sel-all" onClick={() => open({ section: FI ? focus : 'projects', project: null, key: 'all' })}>{FI ? FI.viewAll : 'View all projects'}<span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></button></header>
         <div className="sel-car">
           <button type="button" className="sel-arr l" aria-label="Previous project" onClick={() => slide(-1)}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
@@ -227,7 +230,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           </div>
           <button type="button" className="sel-arr r" aria-label="Next project" onClick={() => slide(1)}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
-        <div className="sel-dots" role="group" aria-label="Choose a project">{SPOTS.map((s, i) => <button type="button" key={s.key} className={i === ci ? 'on' : ''} aria-label={`Show ${s.title}`} aria-current={i === ci} onClick={() => goTo(i)} />)}</div>
+        <div className="sel-dots" role="group" aria-label="Choose a project">{N <= 9 && LIST.map((s, i) => <button type="button" key={s.key} className={i === ci ? 'on' : ''} aria-label={`Show ${s.title}`} aria-current={i === ci} onClick={() => goTo(i)} />)}</div>
         <div className="sel-tag"><ScatterText text="Art with a purpose." tag="p" cls="op-tagline" accent={3} />
           <div className="sel-vals"><i aria-hidden="true" /><span>Innovation ✦ Empathy ✦ Wonder</span><i aria-hidden="true" /></div></div>
       </section>
@@ -240,7 +243,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
         <div className="ab-txt">
           <div className="ab-hd"><ScatterText text="Hi, I’m Mar" tag="h2" cls="ab-h" accent={2} /><i aria-hidden="true">✦</i></div><ScatterText text="Digital Entertainment Design Engineer" tag="p" cls="ab-role" />
           <div className="ab-body"><p>I like biting off more than I can chew, then <mark>figuring out how to chew it</mark>. Give me a problem I don’t know how to solve yet, and I’m already having fun.</p>
-            <p>I’m a <mark>3D/2D and technical artist</mark> drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: <mark>art that stays with people</mark>, and <mark>technology that helps or heals</mark> rather than simply impresses.</p>
+            {FI ? <p>{FI.about.split(/\[\[|\]\]/).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</p> : <p>I’m a <mark>3D/2D and technical artist</mark> drawn to the way children and animals learn through play. Stories and games can make us curious enough to try something, feel something, or see someone differently. That’s what I want to make: <mark>art that stays with people</mark>, and <mark>technology that helps or heals</mark> rather than simply impresses.</p>}
             <p>I’ll always be a student. I love getting direction, hearing a critique, and discovering what someone else sees that I missed. Sometimes the best way to push my own boundaries is to <mark>listen and learn</mark>.</p></div>
           <ul className="ab-vals">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></svg><ScatterText text="Innovation" tag="b" cls="ab-vb" /><span>Exploring new ways to create.</span></li>
@@ -256,6 +259,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down"><span>{hintTxt}</span><i /></button>
       
     </>)}
+    {reelOpen && reelBase && <PreviewReel id={focus} onClose={() => setReelOpen(false)} />}
     {active && <div className={'op-flash' + (flash && !reenter ? ' go' : '')} aria-hidden="true" />}
   </div>);
 }

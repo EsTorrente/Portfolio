@@ -12,3 +12,14 @@ export const SPOTS = [
   { key: 'void', title: 'Void', tag: 'Experience', text: 'A narrative VR experience about purpose, creativity and the unknown.', section: 'projects', project: 'project-void', ...from('project-void'), clip: '/assets/animation/animation-04-preview.webm' },
   { key: 'platillo', title: 'Platillo', tag: 'Animation', text: 'An Arcane-inspired animated short starring my Eridan rig.', section: 'projects', project: 'project-platillo', ...from('project-platillo'), clip: '/assets/animation/animation-02-preview.webm' },
 ];
+
+// Focused intros: the same carousel cards, but only this role's projects (see INTRO in focusData.js)
+import { INTRO } from './focusData';
+const pool = [...D.rigging, ...D.animation, ...D.modelling, ...D.handpainted, ...D.illustration, ...D.projects];
+const TAG = { rigging: 'Rigging', animation: 'Animation', modelling: '3D Art', illustration: 'Illustration', projects: 'Animation' };
+export const focusSpots = (key) => {
+  const cfg = INTRO[key]; if (!cfg) return SPOTS;
+  const list = cfg.items === 'ALL' ? D.illustration.map((x) => ['illustration', x.id]) : cfg.items;
+  return list.map(([section, id]) => { const p = pool.find((x) => x.id === id); if (!p) return null;
+    return { key: id, title: p.title, tag: p.category ? p.category.toLowerCase().replace(/(^|[ -])(\w)/g, (m, a, b) => a + b.toUpperCase()) : (id.startsWith('hp-') ? 'Texturing' : TAG[section]), text: p.subtitle || p.description || p.category || '', section, project: id, image: p.image, video: p.videos?.[0]?.src || p.video }; }).filter(Boolean);
+};

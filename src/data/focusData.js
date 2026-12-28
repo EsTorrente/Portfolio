@@ -4,6 +4,25 @@
 //   tagline = line under MAR TORRENTE in the header banner
 //   nav   = which sections appear in the focused navigation (first one = the focus; every focus keeps Projects, Awards, About Me and Opinions)
 //   bring = the "WHAT I BRING" list: what makes you different + proof (short lines, max ~50 characters each; 5 fit)
+// The 4 role-focused INTROS (the normal intro, filtered): "#/rigging/focused" · "#/animation/focused" · "#/modelling/focused" · "#/illustration/focused".
+//   hero = reel that replaces the hero video (click it → full-size player; only where a reel file exists) · about = 2nd About paragraph ([[like this]] = highlighted)
+//   items = the carousel, in order: [section, project id]
+export const INTRO = {
+  rigging: { hero: 'rigging', label: 'Character Rigging', viewAll: 'View all rigs', sub: 'A selection of my rigging work',
+    about: 'I’m a [[3D/2D and technical artist]] who builds procedural animation systems and [[fully custom rigs and tools]]. I design with animators in mind, so the controls are expressive and intuitive, and the rigs are game ready.',
+    items: [['rigging', 'blender-01'], ['rigging', 'blender-02'], ['rigging', 'maya-01'], ['rigging', 'blender-03'], ['rigging', 'maya-04']] },
+  animation: { hero: 'animation', label: '3D Animation', viewAll: 'View all animations', sub: 'A selection of my animation work',
+    about: 'I’m a [[3D/2D and technical artist]] who understands rigs and animation tools from the inside, and uses that to bring [[expressive acting with squash & stretch]] to the screen. I take on ambitious projects, like the 13-minute Platillo and Regret (1M+ views), and carry them from storyboard to compositing, solo or in a team, picking up any tool a project demands.',
+    items: [['animation', 'animation-01'], ['animation', 'animation-02'], ['animation', 'animation-03'], ['animation', 'animation-04'], ['projects', 'project-regret']] },
+  modelling: { label: '3D Art', viewAll: 'View all 3D art', sub: 'A selection of my 3D art',
+    about: 'I’m a [[3D/2D and technical artist]] who sculpts characters [[from scratch]], no base mesh needed, with clean topology built for rigging and deformation. My models are real-time ready, from optimized VR characters to hand-painted textures for stylized rendering, and because I rig and animate too, they deform right.',
+    items: [['modelling', 'model-granny'], ['modelling', 'model-aragorn'], ['modelling', 'model-astronaut'], ['modelling', 'model-steampunk-cat'], ['modelling', 'hp-eridan'], ['modelling', 'hp-hugo'], ['modelling', 'hp-granny'], ['modelling', 'hp-astronaut'], ['modelling', 'hp-golub']] },
+  illustration: { label: 'Illustration', viewAll: 'View all illustration', sub: 'A selection of my illustration work',
+    about: 'I’m a [[3D/2D and technical artist]] who paints characters, environments and splash art in one hand, with [[shape language and storytelling]] in every piece. My illustrations are sometimes animated, not just still images, and I art-directed Platillo, which won Most Original Visual Style. I design, model and animate what I draw.',
+    items: 'ALL' },
+};
+export const HERO_REEL = { rigging: '/assets/previews/RiggingPreview', animation: '/assets/previews/AnimationPreview' }; // webm files that already exist
+
 export const FOCUS = {
   rigging: {
     role: 'CHARACTER RIGGING',
@@ -40,6 +59,7 @@ export const FOCUS = {
 // "#/rigging/focused" → { focus:'rigging', id:'rigging' } · "#/rigging/focused/awards" → { focus:'rigging', id:'awards' } · "#/awards" → { focus:null, id:'awards' } · anything else → { focus:null, id:null }
 export function parseRoute(hash, sections) {
   const p = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (p[1] === 'focused' && INTRO[p[0]] && !p[2]) return { focus: null, id: null, intro: p[0] };
   if (p[1] === 'focused' && FOCUS[p[0]]) { const id = FOCUS[p[0]].nav.includes(p[2]) ? p[2] : p[0]; return { focus: p[0], id }; }
   return { focus: null, id: sections.some((s) => s.id === p[0]) ? p[0] : null };
 }
