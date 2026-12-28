@@ -38,7 +38,7 @@ function SelImg({ s, children }) {
   const el = useRef(null), [near, setNear] = useState(false), [seen, setSeen] = useState(false);
   useEffect(() => { const n = el.current; if (!n || !('IntersectionObserver' in window)) { setNear(true); setSeen(true); return; }
     const io = new IntersectionObserver(([e]) => { setNear(e.isIntersecting); if (e.isIntersecting) setSeen(true); }, { rootMargin: '0px 260px' }); io.observe(n); return () => io.disconnect(); }, []);
-  const clip = s.clip && !COARSE;
+  const clip = !!s.clip; // phones play the clips as well (only cards near the screen mount a video)
   return (<span className="sel-img" ref={el}>{clip ? (near ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : null) : (seen ? <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /> : null)}{children}</span>);
 }
 function ScatterText({ text, tag: Tag = 'h1', cls = 'op-name', accent = -1 }) {
@@ -205,7 +205,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   const goTo = (i) => { hold(); const t = track.current; if (t) t.scrollTo({ left: (N + i) * stepOf(t), behavior: 'smooth' }); };
   const open = (s) => { onPick?.(s); ctl.current.skip?.(); };
   const down = useRef(null), [tip, setTip] = useState(null), tipT = useRef();
-  const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className={"op-tool" + (tip === s.name ? " on" : "")} data-name={s.name} tabIndex={0} onClick={() => { setTip(s.name); clearTimeout(tipT.current); tipT.current = setTimeout(() => setTip(null), 2200); }}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
+  useEffect(() => { if (!tip) return; const off = (e) => { if (!e.target.closest?.('.op-tool')) { setTip(null); document.activeElement?.blur?.(); } }; addEventListener('pointerdown', off, true); return () => removeEventListener('pointerdown', off, true); }, [tip]); // tap anywhere else (or the same icon again) hides the name
+  const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className={"op-tool" + (tip === s.name ? " on" : "")} data-name={s.name} tabIndex={0} onClick={() => { clearTimeout(tipT.current); if (tip === s.name) { setTip(null); return; } setTip(s.name); tipT.current = setTimeout(() => setTip(null), 5000); }}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (mob && Math.min(innerWidth, innerHeight) >= 600 ? ' tab' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
@@ -241,7 +242,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
             {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "") + (s.notag ? " notag" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
               <SelImg s={s}>
-                {BEST.has(s.project) && <i className="sel-star" aria-hidden="true" title="One of my best">★</i>}<em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></SelImg></button>))}
+                <em>{s.tag}</em><span className="sel-info"><b>{s.title}{BEST.has(s.project) && <svg className="sel-star" viewBox="0 0 24 24" aria-label="One of my best" role="img"><path d="M12 1.5c.6 5.6 2.9 9.9 10.5 10.5-7.6.6-9.9 4.9-10.5 10.5C11.4 16.9 9.1 12.6 1.5 12 9.1 11.4 11.4 7.1 12 1.5z" /></svg>}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></SelImg></button>))}
           </div>
           <button type="button" className="sel-arr r" aria-label="Next project" onClick={() => slide(1)}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
