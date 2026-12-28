@@ -21,5 +21,5 @@ export const focusSpots = (key) => {
   const cfg = INTRO[key]; if (!cfg) return SPOTS;
   const list = cfg.items === 'ALL' ? D.illustration.map((x) => ['illustration', x.id]) : cfg.items;
   return list.map(([section, id]) => { const p = pool.find((x) => x.id === id); if (!p) return null;
-    return { key: id, title: p.title, tag: p.category ? p.category.toLowerCase().replace(/(^|[ -])(\w)/g, (m, a, b) => a + b.toUpperCase()) : (id.startsWith('hp-') ? 'Texturing' : TAG[section]), text: p.subtitle || p.description || p.category || '', section, project: id, image: p.image, video: p.videos?.[0]?.src || p.video }; }).filter(Boolean);
+    return { key: id, title: p.title, tag: p.category ? p.category.toLowerCase().replace(/(^|[ -])(\w)/g, (m, a, b) => a + b.toUpperCase()) : (id.startsWith('hp-') ? 'Texturing' : TAG[section]), text: p.subtitle || p.description || p.category || '', section, project: id, image: p.image, video: p.videos?.[0]?.src || p.video, clip: /^animation-0[1-4]$/.test(id) ? `/assets/animation/${id}-preview.webm` : undefined }; }).filter(Boolean);
 };
