@@ -1,5 +1,6 @@
 // Prefixes asset paths with the deploy base so it works on GitHub Pages sub-paths.
 export const asset = (p) => (p ? (p.startsWith('http') ? p : import.meta.env.BASE_URL + p.replace(/^\//, '')) : null);
+export const LOADING_BG = '/assets/ui/LoadingBG.webp'; // ✏️ loading-screen / intro background art (one file, shared by the loading screen and the intro window)
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const isMobile = () => window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 // ✏️ Animation cards whose first seconds are black: card thumbnail = the video frame at this second (instead of the .webp). Change the numbers to pick another frame.

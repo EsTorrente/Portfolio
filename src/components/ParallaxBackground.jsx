@@ -38,13 +38,15 @@ export default function ParallaxBackground({ dim = false }) {
   // React doesn't reliably set the `muted` attribute, and browsers refuse unmuted autoplay – so mute + play() by hand and retry on first input.
   useEffect(() => {
     const vs = [bg.current, fg.current].filter(Boolean);
-    const go = () => vs.forEach((v) => { v.muted = true; v.defaultMuted = true; if (v.paused) v.play().catch(() => {}); });
+    let cover = false; // the intro's first screen hides the desktop completely → its background loops rest until the visitor scrolls on
+    const go = () => !cover && vs.forEach((v) => { v.muted = true; v.defaultMuted = true; if (v.paused) v.play().catch(() => {}); });
     const again = (v) => () => { v.currentTime = 0; v.play().catch(() => {}); }; // safety net if `loop` is ignored
     const offs = vs.map((v) => { const f = again(v); v.addEventListener('ended', f); return () => v.removeEventListener('ended', f); });
     go(); vs.forEach((v) => v.addEventListener('canplay', go));
-    const vis = () => !document.hidden && go();
+    const vis = () => !document.hidden && go(), cov = (e) => { cover = !!e.detail; if (cover) vs.forEach((v) => v.pause()); else go(); };
+    addEventListener('mar:cover', cov);
     addEventListener('pointerdown', go); addEventListener('keydown', go); document.addEventListener('visibilitychange', vis);
-    return () => { offs.forEach((f) => f()); vs.forEach((v) => v.removeEventListener('canplay', go)); removeEventListener('pointerdown', go); removeEventListener('keydown', go); document.removeEventListener('visibilitychange', vis); };
+    return () => { offs.forEach((f) => f()); vs.forEach((v) => v.removeEventListener('canplay', go)); removeEventListener('pointerdown', go); removeEventListener('keydown', go); document.removeEventListener('visibilitychange', vis); removeEventListener('mar:cover', cov); };
   }, [apple]);
   if (apple) return (<>
     <video ref={bg} className="layer layer-bg" autoPlay loop muted playsInline preload="auto" aria-hidden="true" {...NOUI}>

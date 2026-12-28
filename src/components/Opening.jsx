@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import StarField from './StarField';
 import { about, site } from '../data/siteData';
-import { asset } from '../utils/assets';
+import { asset, LOADING_BG } from '../utils/assets';
 import Media from './Media';
 import { SPOTS, focusSpots } from '../data/spotlightData';
 import { INTRO, HERO_REEL } from '../data/focusData';
@@ -31,6 +31,16 @@ const IconPhone = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.
 function MuteBtn() { const [m, setM] = useState(M.getState().muted); useEffect(() => M.subscribe((st) => setM(st.muted)), []);
   return <button type="button" className="op-mute" aria-pressed={m} aria-label={m ? 'Unmute music' : 'Mute music'} data-sfx="tick" onClick={() => M.setMuted(!m)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor" />{m ? <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />}</svg></button>; }
 const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches;
+const SMALLBG = typeof matchMedia !== 'undefined' && matchMedia('(max-width:900px),(pointer:coarse)').matches; // phones / tablets get the lighter intro-bg-m.webp
+// One carousel card's picture. The carousel holds 3 copies of the list, so media is only mounted while the card is near the screen:
+// pictures stay once seen, card clips (videos) are removed again when the card scrolls away → far fewer decoders running at once.
+function SelImg({ s, children }) {
+  const el = useRef(null), [near, setNear] = useState(false), [seen, setSeen] = useState(false);
+  useEffect(() => { const n = el.current; if (!n || !('IntersectionObserver' in window)) { setNear(true); setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => { setNear(e.isIntersecting); if (e.isIntersecting) setSeen(true); }, { rootMargin: '0px 260px' }); io.observe(n); return () => io.disconnect(); }, []);
+  const clip = s.clip && !COARSE;
+  return (<span className="sel-img" ref={el}>{clip ? (near ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : null) : (seen ? <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} /> : null)}{children}</span>);
+}
 function ScatterText({ text, tag: Tag = 'h1', cls = 'op-name', accent = -1 }) {
   const root = useRef();
   useEffect(() => {
@@ -80,10 +90,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   useEffect(() => { // the display font loads first (logo + fonts + particles come before everything else)
     if (!active) return; const f = new FontFace('Zaslia', `url(${asset('/assets/fonts/Zaslia-Regular.otf')})`); f.load().then(() => document.fonts.add(f)).catch(() => {}); }, [active]);
 
-  useEffect(() => { // public/assets/ui/LoadingBG.<ext>: used behind the window; the first extension that exists wins
-    if (!active || bgUrl) return; let dead = false; const ex = ['webp', 'jpg', 'png', 'jpeg', 'avif'];
-    const tryNext = (i) => { if (i >= ex.length || dead) return; const u = asset(`/assets/ui/LoadingBG.${ex[i]}`), im = new Image(); im.onload = () => !dead && setBgUrl(u); im.onerror = () => tryNext(i + 1); im.src = u; };
-    tryNext(0); return () => { dead = true; }; }, [active]);
+  useEffect(() => { // public/assets/ui/LoadingBG.webp (same file as the loading screen); no file = no background, one request only
+    if (!active || bgUrl) return; let dead = false; const u = asset(LOADING_BG), im = new Image(); im.onload = () => !dead && setBgUrl(u); im.src = u; return () => { dead = true; }; }, [active]);
 
   // 1) console typing → 2) flash → 3) hero
   useEffect(() => {
@@ -141,7 +149,10 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       if (S.dT < 1) S.armed = true; if (S.want && loadedRef.current) { S.want = false; S.dT = 1; }
       S.dv += (S.dT - S.d) * 0.016 * f; S.dv *= Math.pow(0.734, f); S.d += S.dv * f; if (S.d < 0) { S.d = 0; S.dv = 0; } if (S.d > 1) { S.d = 1; S.dv = 0; } // the dive is a critically-damped spring (smooth, no overshoot, ~0.8 s). Raise 0.016 = faster
       S.mx += (S.tx - S.mx) * 0.06; S.my += (S.ty - S.my) * 0.06; S.hx += (S.tx - S.hx) * 0.035; S.hy += (S.ty - S.hy) * 0.035; // hx/hy: slower, for the floaty hero
-      const P = S.s, Pc = Math.max(0, P), s = P - 1, sc = Math.min(1, Math.max(0, s)), b = Math.min(1, Math.max(0, S.d)), vh = G.vh, dv = 1 - smooth(b / 0.12);
+      const P = S.s, Pc = Math.max(0, P), s = P - 1, hid = P > 0.85 || S.d > 0.5;
+      if (hid !== S.hid) { S.hid = hid; const ow = bg.current?.parentElement; if (ow) hid ? ow.setAttribute('data-hid', '1') : ow.removeAttribute('data-hid'); const hv = bg.current?.querySelector('video'); if (hv) { if (hid) hv.pause(); else hv.play().catch(() => {}); } } // hero covered → its video + stars rest
+      const cov = P < 0.5; if (cov !== S.cov) { S.cov = cov; window.dispatchEvent(new CustomEvent('mar:cover', { detail: cov })); } // desktop background loop is invisible on the first screen → it can rest too
+      const  sc = Math.min(1, Math.max(0, s)), b = Math.min(1, Math.max(0, S.d)), vh = G.vh, dv = 1 - smooth(b / 0.12);
       const x = lerp(G.vw * 0.06, 0, sc), y = (1 - s) * vh * 0.95 + Math.sin(now / 900) * 6 * (1 - b) * sc + G.offY * (1 - b), z = lerp(-950, 0, sc) + b * G.zEnd;
       const rY = lerp(-14, 0, sc) + S.mx * 4 * (1 - b) * sc, rX = lerp(8, 0, sc) - S.my * 3 * (1 - b) * sc, rZ = -Math.sin(b * Math.PI) * 1.6;
       win.current.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) rotateZ(${rZ.toFixed(2)}deg)`;
@@ -171,7 +182,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
     const tick = (now) => { const dt = Math.min(64, now - S.last); S.last = now; render(now, dt); if (!S.done) raf = requestAnimationFrame(tick); };
     on(addEventListener); if (mob && typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission) startGyro(); fit(); render(performance.now(), 16.7); // first frame is drawn before the browser paints (no flash when re-entering from the desktop)
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); setWait(false); on(removeEventListener); removeEventListener('deviceorientation', gy); };
+    return () => { cancelAnimationFrame(raf); window.dispatchEvent(new CustomEvent('mar:cover', { detail: false })); setWait(false); on(removeEventListener); removeEventListener('deviceorientation', gy); };
   }, [active, step]);
 
   const N = LIST.length, LOOP = [...LIST, ...LIST, ...LIST], auto = useRef({ pause: 0 });
@@ -180,8 +191,10 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
     if (!active || step !== 'hero') return; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf = 0, last = 0, pos = -1;
     const place = () => { const t = track.current; if (!t) return; pos = stepOf(t) * N; t.scrollLeft = pos; }; place(); addEventListener('resize', place);
     const tick = (now) => { const t = track.current, dt = Math.min(64, now - (last || now)); last = now;
-      if (t) { const cx = t.scrollLeft + t.clientWidth / 2; for (const c of t.children) c.style.setProperty('--f', Math.max(0, 1 - Math.abs(c.offsetLeft + c.offsetWidth / 2 - cx) / (c.offsetWidth * 0.95)).toFixed(3));
-        const st = stepOf(t), W = st * N, vis = sel.current?.style.visibility === 'visible';
+      if (t) { const vis = sel.current?.style.visibility === 'visible';
+        if (!vis) { raf = requestAnimationFrame(tick); return; } // the carousel is out of sight (About / window stage): no layout reads, no writes
+        const cx = t.scrollLeft + t.clientWidth / 2; for (const c of t.children) { const f = Math.max(0, 1 - Math.abs(c.offsetLeft + c.offsetWidth / 2 - cx) / (c.offsetWidth * 0.95)); if (f > 0 || c._f > 0) { c.style.setProperty('--f', f.toFixed(3)); c._f = f; } }
+        const st = stepOf(t), W = st * N;
         if (t.scrollLeft < W - st * 0.01 || t.scrollLeft >= 2 * W) { const w = ((t.scrollLeft - W) % W + W) % W + W; if (Math.abs(w - t.scrollLeft) > 1) { t.scrollLeft = w; pos = w; } }
         if (!vis || calm || now < auto.current.pause) pos = t.scrollLeft; else { pos += dt * 0.026; t.scrollLeft = pos; } }
       raf = requestAnimationFrame(tick); };
@@ -199,7 +212,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <video className={"op-reel" + (reelBase ? " clickable" : "")} key={reelBase || "hero"} onClick={reelBase ? () => setReelOpen(true) : undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onCanPlay={(e) => e.currentTarget.classList.add("on")} onError={(e) => e.currentTarget.classList.remove("on")}>{/* hero background video: drop hero.webm (+ hero.mp4 for iPhone/Safari) into public/assets/intro/ — until a file exists the stars show */}<source src={asset(reelBase ? reelBase + ".webm" : "/assets/intro/hero.webm")} type="video/webm" />{!reelBase && <source src={asset("/assets/intro/hero.mp4")} type="video/mp4" />}</video></div>}
     {active && step === 'hero' && <div className="op-selbg" ref={selbg} aria-hidden="true" style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined} />}
     {active && step === 'hero' && <div className="op-stars" ref={stars} aria-hidden="true" style={{ opacity: 0 }}><StarField count={COARSE ? 7 : 15} size={0.75} alpha={0.75} shooting={false} /></div>}
-    {active && step === 'hero' && <div className="op-bgl" ref={bgl} aria-hidden="true"><img ref={bgi} src={asset('/assets/intro/intro-bg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>}
+    {active && step === 'hero' && <div className="op-bgl" ref={bgl} aria-hidden="true"><img ref={bgi} src={asset(SMALLBG ? '/assets/intro/intro-bg-m.webp' : '/assets/intro/intro-bg.webp')} alt="" draggable="false" decoding="async" onError={(e) => { const im = e.currentTarget; if (SMALLBG && !im.dataset.full) { im.dataset.full = 1; im.src = asset('/assets/intro/intro-bg.webp'); } else im.style.display = 'none'; }} /></div>}
     <div className="ow-win" ref={win} style={active ? { opacity: 0 } : undefined}>
       <div className="ow-clip" ref={clip}><div className="ow-desk" ref={desk}>{children}</div>
         {active && wait && <div className="op-wait" role="status" onTouchMove={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
@@ -227,8 +240,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
           <button type="button" className="sel-arr l" aria-label="Previous project" onClick={() => slide(-1)}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
             {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "") + (s.notag ? " notag" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
-              <span className="sel-img">{s.clip && !COARSE ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="auto" aria-hidden="true" /> : <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} />}
-                <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></span></button>))}
+              <SelImg s={s}>
+                <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></SelImg></button>))}
           </div>
           <button type="button" className="sel-arr r" aria-label="Next project" onClick={() => slide(1)}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>

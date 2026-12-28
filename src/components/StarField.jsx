@@ -29,7 +29,8 @@ export default function StarField({ count, size = 1, alpha = 1, shooting = true 
       for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + Math.random() * 0.6, v = 0.6 + Math.random() * 1.1; sparks.length < 60 && sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, q: 0.45, s: 3 + Math.random() * 4, c: (Math.random() * sp.length) | 0 }); }
       for (const s of stars) { const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) || 1; if (d < R * 2) { const f = (1 - d / (R * 2)) * 2.5; s.px += (dx / d) * f; s.py += (dy / d) * f; } } }; // shockwave
     const leave = () => { mx = my = -999; };
-    const frame = (t) => { raf = requestAnimationFrame(frame); const dt = Math.min(48, t - last) / 16.67; last = t; x.clearRect(0, 0, w, h);
+    const ow = el.closest('.ow'); // the intro marks itself data-hid while another screen covers it → no drawing then
+    const frame = (t) => { raf = requestAnimationFrame(frame); if (ow && ow.hasAttribute('data-hid')) { last = t; return; } const dt = Math.min(48, t - last) / 16.67; last = t; x.clearRect(0, 0, w, h);
       if (shooting && t > nextShoot) { nextShoot = t + 5000 + Math.random() * 5000; const a = 0.35 + Math.random() * 0.3; shoots.push({ x: Math.random() * w * 0.7, y: Math.random() * h * 0.35, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, t: 0 }); }
       for (const s of stars) {
         const dx = s.x - mx, dy = s.y - my, d = Math.hypot(dx, dy);
