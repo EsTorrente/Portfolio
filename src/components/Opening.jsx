@@ -161,6 +161,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       if (stars.current) { stars.current.style.opacity = (dv * smooth((P - 0.3) / 0.5)).toFixed(3); stars.current.style.visibility = P < 0.3 || dv < 0.01 ? 'hidden' : 'visible'; }
       const fade = 1 - smooth((b - 0.3) / 0.55);
       if (art.current) { art.current.style.opacity = fade.toFixed(3); art.current.style.transform = `translate3d(${(-S.hx * 10).toFixed(1)}px,${((2 - P) * vh - S.hy * 7).toFixed(1)}px,0) scale(1.06)`; } // LoadingBG: the third panel, slides in under the black one
+      if (down.current) down.current.style.opacity = Math.max(0, 1 - smooth(P / 0.18)).toFixed(3);
       if (hint.current) { const dist = Math.min(Math.abs(P - 1), Math.abs(P - 2)), o = (1 - smooth(dist / 0.22)) * (1 - smooth(S.d / 0.08)); hint.current.style.opacity = o.toFixed(3);
         if (back.current) { const o2 = smooth((P - 1.85) / 0.15) * (1 - smooth(S.d / 0.08)); back.current.style.opacity = o2.toFixed(3); back.current.style.pointerEvents = o2 > 0.5 ? 'auto' : 'none'; }
         const w = S.want && !loadedRef.current; if (w !== waitS) { waitS = w; setWait(w); } const ld = !loadedRef.current ? `LOADING ${Math.round(pctRef.current * 100)}% · ` : '';
@@ -190,7 +191,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
   const onTrack = () => { const t = track.current; if (!t) return; const st = stepOf(t), i = Math.round((t.scrollLeft - st * N) / st); setCi(((i % N) + N) % N); };
   const goTo = (i) => { hold(); const t = track.current; if (t) t.scrollTo({ left: (N + i) * stepOf(t), behavior: 'smooth' }); };
   const open = (s) => { onPick?.(s); ctl.current.skip?.(); };
-  const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className="op-tool" data-name={s.name} tabIndex={0}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
+  const down = useRef(null), [tip, setTip] = useState(null), tipT = useRef();
+  const toolsEl = (cls) => (<div className={cls} aria-label="Software I use"><small>TOOLS</small><div className="op-pill">{about.software.slice(0, 10).map((s) => <span key={s.name} className={"op-tool" + (tip === s.name ? " on" : "")} data-name={s.name} tabIndex={0} onClick={() => { setTip(s.name); clearTimeout(tipT.current); tipT.current = setTimeout(() => setTip(null), 2200); }}><img src={asset(s.icon)} alt={s.name} draggable="false" onError={(e) => { e.currentTarget.parentNode.style.display = 'none'; }} /></span>)}</div></div>);
   return (<div className={'ow' + (active ? ' on' : '') + (mob ? ' mob' : '') + (mob && Math.min(innerWidth, innerHeight) >= 600 ? ' tab' : '') + (isPt() ? ' pt' : '')}>
     {active && <div className="op-art" ref={art} aria-hidden="true" style={{ opacity: 0, backgroundImage: bgUrl ? `url(${bgUrl})` : undefined }} />}
     {active && <div className="op-bg" ref={bg} aria-hidden="true"><StarField count={COARSE ? 7 : 16} size={0.7} alpha={0.55} shooting={false} />
@@ -224,7 +226,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
         <div className="sel-car">
           <button type="button" className="sel-arr l" aria-label="Previous project" onClick={() => slide(-1)}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
           <div className="sel-track" ref={track} role="list" aria-label="Featured projects" onScroll={onTrack} onPointerEnter={(e) => e.pointerType === 'mouse' && hold(1e9)} onPointerLeave={(e) => e.pointerType === 'mouse' && (auto.current.pause = 0)} onTouchStart={() => hold(3500)} onFocus={() => hold(8000)}>
-            {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
+            {LOOP.map((s, n) => (<button type="button" key={s.key + n} role="listitem" aria-hidden={n < N || n >= 2 * N ? true : undefined} tabIndex={n < N || n >= 2 * N ? -1 : undefined} className={"sel-card" + (s.bare ? " bare" : "") + (s.notag ? " notag" : "")} onClick={() => open(s)} aria-label={`${s.title}: ${s.text} Open it in the portfolio.`}>
               <span className="sel-img">{s.clip && !COARSE ? <video src={asset(s.clip)} autoPlay muted loop playsInline preload="auto" aria-hidden="true" /> : <Media src={s.image} video={s.video} alt="" label={s.title} ratio={1.6} />}
                 <em>{s.tag}</em><span className="sel-info"><b>{s.title}</b><small>{s.text}</small></span><span className="sel-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg></span></span></button>))}
           </div>
@@ -232,7 +234,8 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
         </div>
         <div className="sel-dots" role="group" aria-label="Choose a project">{N <= 9 && LIST.map((s, i) => <button type="button" key={s.key} className={i === ci ? 'on' : ''} aria-label={`Show ${s.title}`} aria-current={i === ci} onClick={() => goTo(i)} />)}</div>
         <div className="sel-tag"><ScatterText text="Art with a purpose." tag="p" cls="op-tagline" accent={3} />
-          <div className="sel-vals"><i aria-hidden="true" /><span>Innovation ✦ Empathy ✦ Wonder</span><i aria-hidden="true" /></div></div>
+          <div className="sel-vals"><i aria-hidden="true" /><span>Innovation ✦ Empathy ✦ Wonder</span><i aria-hidden="true" /></div>
+          <button type="button" className="sel-down" aria-label="Scroll down" onClick={() => ctl.current.next?.()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div>
       </section>
       <section className="op-about" ref={aboutEl} aria-label="About me">
         <figure className="ab-arch"><svg viewBox="0 0 300 400" role="img" aria-label="Portrait of Mar">
@@ -256,6 +259,7 @@ export default function Opening({ active, reenter, loaded, pct = 0, onDone, onPi
       <div className="op-fg" ref={fg} aria-hidden="true"><img className="l" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><img className="r" src={asset('/assets/intro/intro-fg.webp')} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>
       <MuteBtn />
       <ContactButton className="op-contact-btn" />
+      <button type="button" className="op-down" ref={down} onClick={() => ctl.current.next?.()} aria-label="Scroll down" data-sfx="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></button>
       <button className="op-scroll" ref={hint} onClick={() => ctl.current.next?.()} aria-label="Scroll down"><span>{hintTxt}</span><i /></button>
       
     </>)}
