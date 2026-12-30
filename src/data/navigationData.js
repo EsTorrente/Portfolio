@@ -1,10 +1,10 @@
 export const sections = [
   { id: 'rigging', label: 'Rigging', title: 'RIGGING', sub: ['Character setup, deformation and performance.', 'Tools: Blender, Maya, Harmony'], filters: ['ALL', 'BLENDER', 'MAYA', 'HARMONY'] },
   { id: 'animation', label: 'Animation', title: 'ANIMATION', sub: ['Moving artworks, shorts and tests.'] },
-  { id: 'modelling', label: '3D Art', title: '3D ART', sub: ['Props, characters and little worlds.'], filters: ['ALL', '3D MODELS', 'HAND-PAINTED TEXTURES'] },
-  { id: 'illustration', label: 'Illustration', title: 'ILLUSTRATION', sub: ['A walk through the gallery.'], filters: ['ALL', 'SEMI-REALISTIC', 'SPLASH ART', 'ENVIRONMENT', 'CHARACTER DESIGN', 'OTHER'] },
-  { id: 'awards', label: 'Awards', title: 'AWARDS', sub: ['Milestones, recognitions and special moments', 'along the way.'] },
-  { id: 'projects', label: 'Projects', title: 'PROJECTS', sub: ['Major exhibits.'] },
+  { id: 'modelling', label: '3D Art', title: '3D ART', sub: ['Optimized meshes and appealing textures.'], filters: ['ALL', '3D MODELS', 'HAND-PAINTED TEXTURES'] },
+  { id: 'illustration', label: 'Illustration', title: 'ILLUSTRATION', sub: ['A gallery!.'], filters: ['ALL', 'SEMI-REALISTIC', 'SPLASH ART', 'ENVIRONMENT', 'CHARACTER DESIGN', 'OTHER'] },
+  { id: 'awards', label: 'Awards', title: 'AWARDS', sub: ['Recognition for my work! <3', 'along the way.'] },
+  { id: 'projects', label: 'Projects', title: 'PROJECTS', sub: ['Major exhibits!'] },
   { id: 'about', label: 'About Me', title: 'ABOUT ME', sub: [] },
-  { id: 'opinions', label: 'Opinions', title: "OTHERS' OPINIONS", sub: ['Kind words from people I have worked with.'] },
+  { id: 'opinions', label: 'Opinions', title: "OTHERS' OPINIONS", sub: ['Kind words from people I have worked with <3'] },
 ];
